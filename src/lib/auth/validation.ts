@@ -34,3 +34,10 @@ export function safeNextPath(next: unknown, fallback = "/app"): string {
   if (!next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
   return next;
 }
+
+export const totpSchema = z.object({
+  code: z
+    .string()
+    .transform((v) => v.replace(/\s/g, ""))
+    .pipe(z.string().regex(/^\d{6}$/, { error: "admin.mfa.wrongCode" })),
+});

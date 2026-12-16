@@ -1,13 +1,24 @@
-import { signInWithGoogle } from "./actions";
+"use client";
+
+import { useState } from "react";
 import { SecondaryButton } from "@/components/form";
+import { authClient } from "@/lib/auth/client";
 import { t } from "@/lib/i18n";
 
-export function GoogleButton({ next }: { next?: string }) {
+/** AKN-02: masuk atau daftar dengan Google. */
+export function GoogleButton({ next = "/app" }: { next?: string }) {
+  const [pending, setPending] = useState(false);
   return (
-    <form action={signInWithGoogle}>
-      <input type="hidden" name="next" value={next ?? "/app"} />
-      <SecondaryButton>{t("auth.google")}</SecondaryButton>
-    </form>
+    <SecondaryButton
+      disabled={pending}
+      onClick={async () => {
+        setPending(true);
+        await authClient.signIn.social({ provider: "google", callbackURL: next, errorCallbackURL: "/masuk" });
+        setPending(false);
+      }}
+    >
+      {t("auth.google")}
+    </SecondaryButton>
   );
 }
 

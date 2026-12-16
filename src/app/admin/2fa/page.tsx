@@ -15,6 +15,6 @@ export default function AdminMfaPage() {
 }
 
 async function Gate() {
-  await requireStaff({ allowAal1: true });
+  await requireStaff({ allowWithout2fa: true });
   return <MfaForm />;
 }

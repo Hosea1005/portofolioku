@@ -11,7 +11,7 @@ export async function authorizeAdminApi(
   action: AdminAction,
 ): Promise<{ user: CurrentUser } | { response: NextResponse }> {
   const user = await getCurrentUser();
-  if (!user || user.aal !== "aal2" || !can(user.role, action)) {
+  if (!user || !user.twoFactorEnabled || !can(user.role, action)) {
     return { response: new NextResponse(null, { status: 404 }) };
   }
   return { user };

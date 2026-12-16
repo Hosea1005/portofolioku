@@ -1,30 +1,39 @@
 import type { MessageKey } from "@/lib/i18n";
 
-/** Terjemahkan kode error Supabase Auth ke pesan yang menyebut penyebab dan langkah berikutnya. */
-export function authErrorKey(code: string | undefined): MessageKey {
-  switch (code) {
-    case "invalid_credentials":
+/** Terjemahkan error Better Auth ke pesan yang menyebut penyebab dan langkah berikutnya. */
+export function authErrorKey(error: { code?: string; status?: number } | null | undefined): MessageKey {
+  if (error?.status === 429) return "auth.errors.rateLimited";
+  switch (error?.code) {
+    case "INVALID_EMAIL_OR_PASSWORD":
+    case "INVALID_PASSWORD":
       return "auth.errors.invalidCredentials";
-    case "email_not_confirmed":
+    case "EMAIL_NOT_VERIFIED":
       return "auth.errors.emailNotConfirmed";
-    case "user_already_exists":
-    case "email_exists":
+    case "USER_ALREADY_EXISTS":
+    case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
       return "auth.errors.emailTaken";
-    case "over_request_rate_limit":
-    case "over_email_send_rate_limit":
-      return "auth.errors.rateLimited";
-    case "weak_password":
+    case "PASSWORD_TOO_SHORT":
       return "auth.errors.passwordTooShort";
-    case "same_password":
-      return "auth.errors.samePassword";
-    case "otp_expired":
-    case "flow_state_expired":
-    case "flow_state_not_found":
+    case "INVALID_EMAIL":
+      return "auth.errors.emailInvalid";
+    case "INVALID_TOKEN":
+    case "TOKEN_EXPIRED":
       return "auth.errors.linkInvalid";
-    case "session_not_found":
-    case "session_expired":
-      return "auth.errors.sessionMissing";
+    case "INVALID_CODE":
+    case "INVALID_TWO_FACTOR_COOKIE":
+      return "admin.mfa.wrongCode";
+    case "TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE":
+    case "ACCOUNT_TEMPORARILY_LOCKED":
+      return "auth.errors.rateLimited";
     default:
       return "auth.errors.server";
   }
+}
+
+/** Error dari redirect OAuth atau link email (?error=...). */
+export function linkErrorKey(code: string | null): MessageKey | undefined {
+  if (!code) return undefined;
+  if (code === "account_not_linked") return "auth.errors.googleNotLinked";
+  if (code === "INVALID_TOKEN" || code === "TOKEN_EXPIRED" || code === "invalid_token") return "auth.errors.linkInvalid";
+  return "auth.errors.server";
 }

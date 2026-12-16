@@ -17,13 +17,14 @@ Kalau PRD ambigu, anggap itu bug di dokumen. Tanyakan ke pemilik proyek atau cat
 |---|---|
 | Framework | Next.js 16 (App Router) + TypeScript + React 19 |
 | Styling | Tailwind CSS v4, token di `src/app/globals.css` |
-| Database | PostgreSQL di Supabase, diakses lewat Drizzle ORM (`src/db`) |
-| Auth dan file | Supabase Auth (email + Google) dan Supabase Storage (`src/lib/supabase`) |
+| Database | PostgreSQL milik sendiri (lokal / server sendiri), lewat Drizzle ORM (`src/db`) |
+| Auth | Better Auth (`src/lib/auth/auth.ts`): email + password (Argon2id), Google, verifikasi, reset, TOTP |
+| File | Disk lokal di `STORAGE_DIR`, di luar `public` (`src/lib/storage.ts`) |
 | Validasi | Zod, satu skema dipakai klien dan server |
 | Pembayaran | Midtrans Snap (QRIS, GoPay, ShopeePay, VA). Sandbox dulu |
-| Email | Resend |
+| Email | Resend (kosong = dicetak ke konsol saat dev) |
 | Tes | Vitest |
-| Hosting | Vercel, wildcard `*.portofolioku.id` |
+| Hosting | Server dengan disk tetap (VPS), wildcard `*.portofolioku.id`. Bukan serverless, karena file disimpan lokal |
 
 Next.js 16 berbeda dari data latihanmu (mis. `middleware` sekarang `proxy`, `cacheComponents` aktif). Baca dokumen di `node_modules/next/dist/docs/` sebelum memakai API Next.js yang belum pernah dipakai di repo ini.
 
@@ -44,19 +45,19 @@ Sebelum menyatakan sebuah tugas selesai: `npm test`, `npm run typecheck`, dan `n
 ## Struktur
 
 ```
-src/proxy.ts          refresh sesi, /app untuk yang login, 404 asli untuk /admin non-staf
-src/app/(auth)/       daftar, masuk, lupa-password, atur-password + server actions
-src/app/auth/         route handler callback OAuth dan konfirmasi link email
+src/proxy.ts          /app untuk yang login, 404 asli untuk /admin non-staf
+src/app/(auth)/       daftar, masuk (+ /masuk/2fa), lupa-password, atur-password
+src/app/api/auth/     endpoint Better Auth
 src/app/app/          area pengguna yang login
 src/app/admin/        panel admin (+ /admin/2fa)
 src/app/api/admin/    API admin, setiap handler memanggil authorizeAdminApi()
 src/db/               skema dan koneksi Drizzle (server saja), getDb()
 drizzle/              migrasi SQL hasil db:generate, di-commit
-src/lib/auth/         DAL sesi, peran, gerbang admin, validasi form, sinkron profil
+src/lib/auth/         konfigurasi Better Auth, DAL sesi, peran, gerbang admin, validasi form
+src/lib/storage.ts    simpan/baca file lokal dengan kunci yang divalidasi
 src/lib/licensing.ts  SEMUA logika tanggal lisensi (BR-09 s.d. BR-23)
 src/lib/copy/         daftar frasa terlarang + pendeteksinya
 src/lib/i18n.ts       akses teks antarmuka
-src/lib/supabase/     klien Supabase server dan browser
 src/messages/id.json  semua teks antarmuka
 src/templates/<slug>/ satu folder per template portofolio
 ```
@@ -74,7 +75,7 @@ src/templates/<slug>/ satu folder per template portofolio
 3. **Setiap aturan BR-xx punya minimal satu tes unit** yang namanya memuat kodenya, mis. `BR-12 perpanjangan di masa tenggang menambah dari expires_at lama`. Kode kebutuhan (AKN-01, EDT-05, TKO-03, dst.) juga dipakai di nama tes dan pesan commit.
 4. **Uang = integer Rupiah**, tidak pernah float. Waktu = `timestamptz` UTC.
 5. **Webhook Midtrans adalah satu-satunya sumber status bayar.** Verifikasi signature SHA512 secara constant-time, cek ulang ke Get Status API, proses dalam transaksi database dengan row lock pada order, idempoten, status tidak boleh mundur dari `paid` (kecuali ke `refunded`). Redirect di browser tidak boleh mengubah status.
-6. **Server Key Midtrans, `SUPABASE_SECRET_KEY`, dan `DATABASE_URL` hanya di server.** File yang memakainya diawali `import "server-only"`. Hanya variabel `NEXT_PUBLIC_*` yang boleh sampai ke browser.
+6. **Server Key Midtrans, `BETTER_AUTH_SECRET`, dan `DATABASE_URL` hanya di server.** File yang memakainya diawali `import "server-only"`. Hanya variabel `NEXT_PUBLIC_*` yang boleh sampai ke browser.
 7. **Isi portofolio terpisah dari template.** Isi adalah satu dokumen JSONB (divalidasi Zod, punya `schema_version`). Template menerima `render({ content, theme, entitlements })` dan tidak boleh memanggil database atau API, atau tahu soal harga/lisensi selain lewat `entitlements`.
 8. **Halaman publik tidak pernah error karena status pembayaran** (BR-19). Kalau template terpasang tidak boleh dipakai, render template gratis default.
 9. **Akun non-admin yang membuka `/admin` atau API admin mendapat 404**, bukan 403. Periksa peran di setiap endpoint admin, bukan hanya di UI.
@@ -83,11 +84,14 @@ src/templates/<slug>/ satu folder per template portofolio
 
 ### Auth dan sesi
 
-- Login, verifikasi, reset password, dan TOTP dikelola Supabase Auth. Tabel `users` hanya profil + peran, `id` = `auth.users.id`. Setup ada di `docs/setup-supabase.md`.
-- Ambil pengguna lewat `getCurrentUser()` / `requireUser()` / `requireStaff()` di `src/lib/auth/dal.ts`. Jangan memanggil `supabase.auth.getSession()` untuk keputusan keamanan; pakai `getClaims()`.
+- Login, verifikasi (24 jam), reset password (1 jam), Google, dan TOTP dikelola Better Auth. Form di browser memanggil `authClient` (`src/lib/auth/client.ts`) supaya rate limit di `/api/auth` berlaku. Setup ada di `docs/setup-lokal.md`.
+- Tabel `users`, `sessions`, `accounts`, `verifications`, `two_factors` mengikuti skema Better Auth. Nama properti JS-nya jangan diganti.
+- Ambil pengguna di server lewat `getCurrentUser()` / `requireUser()` / `requireStaff()` di `src/lib/auth/dal.ts`. Peran selalu dibaca dari database, bukan dari klien.
+- Pendaftar email boleh lanjut sebelum verifikasi (Alur 1). Aksi "Terbitkan" wajib memeriksa `emailVerified` di server.
 - Dengan Cache Components, komponen yang membaca sesi harus di dalam `<Suspense>`, dan `notFound()` di dalamnya hanya menghasilkan soft 404 (status 200). Karena itu 404 untuk `/admin` diputuskan di `src/proxy.ts`. Halaman admin tetap memanggil `requireStaff()` sebagai lapisan kedua.
 - Setiap Server Action memeriksa sesi sendiri; jangan percaya bahwa halaman yang memanggilnya sudah dilindungi.
 - Tabel baru wajib `.enableRLS()`, lalu `npm run db:generate` dan commit folder `drizzle/`.
+- File pengguna hanya lewat `src/lib/storage.ts` dan dikeluarkan lewat Route Handler yang memeriksa izin. Jangan menaruh file pengguna di `public`.
 
 Area yang wajib dibaca manusia baris per baris sebelum rilis: verifikasi webhook, modul lisensi dan fallback, pemeriksaan peran admin, unggahan file, sanitasi konten pengguna. Tandai PR yang menyentuh area ini.
 

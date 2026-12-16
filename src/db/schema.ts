@@ -4,12 +4,13 @@
  * Aturan:
  * - Uang = integer Rupiah. Waktu = timestamptz (UTC).
  * - Isi portofolio = jsonb, divalidasi Zod di server (tahap 2).
- * - Semua tabel memakai RLS tanpa policy: tidak bisa dibaca lewat kunci publishable
- *   Supabase. Aplikasi mengakses database lewat koneksi Postgres langsung di server.
+ * - Semua tabel memakai RLS tanpa policy sebagai pengaman tambahan: hanya pemilik
+ *   tabel (user database aplikasi) yang bisa membaca. Jangan beri akses ke user lain.
  *
- * Penyesuaian terhadap PRD karena memakai Supabase Auth:
- * - users.id sama dengan auth.users.id. Password, Google ID, token verifikasi,
- *   dan rahasia TOTP disimpan dan dikelola Supabase Auth, bukan di tabel ini.
+ * Penyesuaian terhadap PRD karena memakai Better Auth:
+ * - Password hash disimpan di accounts.password (bukan users.password_hash),
+ *   Google ID di accounts.account_id, rahasia TOTP di two_factors.
+ * - users.email_verified berupa boolean, bukan timestamp email_verified_at.
  */
 import { sql } from "drizzle-orm";
 import {
@@ -57,20 +58,74 @@ export const clickTarget = pgEnum("click_target", ["email", "whatsapp", "cv", "l
 export const abuseStatus = pgEnum("abuse_status", ["open", "hidden", "dismissed", "blocked"]);
 export const customDomainStatus = pgEnum("custom_domain_status", ["pending", "active", "failed"]);
 
-// ---------------------------------------------------------------- akun
+// ---------------------------------------------------------------- akun (Better Auth)
+// Bentuk tabel users, sessions, accounts, verifications, two_factors mengikuti
+// skema Better Auth. Nama properti JS harus sama dengan nama field Better Auth.
 
 export const users = pgTable("users", {
-  id: uuid("id").primaryKey(), // = auth.users.id
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
   email: text("email").notNull().unique(), // selalu huruf kecil (AKN-01)
-  name: text("name"),
+  emailVerified: boolean("email_verified").notNull().default(false),
+  image: text("image"),
+  twoFactorEnabled: boolean("two_factor_enabled").notNull().default(false),
+  role: userRole("role").notNull().default("user"),
   whatsapp: text("whatsapp"),
   whatsappOptIn: boolean("whatsapp_opt_in").notNull().default(false),
-  emailVerifiedAt: ts("email_verified_at"),
-  role: userRole("role").notNull().default("user"),
   disabledAt: ts("disabled_at"),
   deletedAt: ts("deleted_at"),
   createdAt: createdAt(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
 }).enableRLS();
+
+export const sessions = pgTable("sessions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  token: text("token").notNull().unique(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: ts("expires_at").notNull(),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  createdAt: createdAt(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+}, (t) => [index("sessions_user").on(t.userId)]).enableRLS();
+
+/** Kredensial login: password (provider "credential", hash Argon2id) dan Google. */
+export const accounts = pgTable("accounts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  accountId: text("account_id").notNull(),
+  providerId: text("provider_id").notNull(),
+  accessToken: text("access_token"),
+  refreshToken: text("refresh_token"),
+  idToken: text("id_token"),
+  accessTokenExpiresAt: ts("access_token_expires_at"),
+  refreshTokenExpiresAt: ts("refresh_token_expires_at"),
+  scope: text("scope"),
+  password: text("password"),
+  createdAt: createdAt(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+}, (t) => [index("accounts_user").on(t.userId)]).enableRLS();
+
+/** Token verifikasi email dan atur ulang password. */
+export const verifications = pgTable("verifications", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  identifier: text("identifier").notNull(),
+  value: text("value").notNull(),
+  expiresAt: ts("expires_at").notNull(),
+  createdAt: createdAt(),
+  updatedAt: ts("updated_at").notNull().defaultNow(),
+}, (t) => [index("verifications_identifier").on(t.identifier)]).enableRLS();
+
+/** TOTP untuk panel admin. */
+export const twoFactors = pgTable("two_factors", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  secret: text("secret").notNull(),
+  backupCodes: text("backup_codes").notNull(),
+  verified: boolean("verified").default(true),
+  failedVerificationCount: integer("failed_verification_count").default(0),
+  lockedUntil: ts("locked_until"),
+}, (t) => [index("two_factors_user").on(t.userId), index("two_factors_secret").on(t.secret)]).enableRLS();
 
 // ---------------------------------------------------------------- template
 

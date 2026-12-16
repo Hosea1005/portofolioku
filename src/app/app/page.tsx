@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { signOut } from "@/app/(auth)/actions";
 import { requireUser } from "@/lib/auth/dal";
 import { t } from "@/lib/i18n";
+import { ResendVerification } from "./resend-verification";
 
 export const metadata: Metadata = { title: `${t("app.title")} · ${t("common.brand")}` };
 
@@ -29,12 +30,13 @@ async function Dashboard() {
   return (
     <section className="mt-12 max-w-[68ch]">
       <h1 className="text-[28px] font-medium tracking-[-0.02em] md:text-[40px]">
-        {t("app.greeting", { name: user.name ?? user.email })}
+        {t("app.greeting", { name: user.name })}
       </h1>
       {!user.emailVerified ? (
-        <p role="status" className="mt-6 border-l-2 border-tinta pl-4">
-          {t("app.unverified")}
-        </p>
+        <div role="status" className="mt-6 border-l-2 border-tinta pl-4">
+          <p>{t("app.unverified")}</p>
+          <ResendVerification email={user.email} />
+        </div>
       ) : null}
       <p className="mt-6 text-abu">{t("app.next")}</p>
     </section>

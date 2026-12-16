@@ -3,7 +3,7 @@ import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
 
-// Koneksi Postgres hanya di server. Pakai connection pooler Supabase (port 6543) di Vercel.
+// Koneksi Postgres hanya di server.
 // Dibuat saat pertama dipakai, supaya halaman yang tidak butuh database tetap jalan tanpa DATABASE_URL.
 let instance: PostgresJsDatabase<typeof schema> | undefined;
 
