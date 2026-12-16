@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+/*
+ * Token desain Portofolioku: "Hitam putih".
+ * Sumber: dokumen Arah desain UI/UX Portofolioku.
+ * Jangan menambah warna di luar daftar ini. Lihat CLAUDE.md.
+ */
+:root {
+  --latar: #ffffff;
+  --latar-2: #efefef;
+  --tinta: #0a0a0a;
+  --tinta-2: #1c1c1c;
+  --aksen: #0a0a0a; /* sama dengan tinta; disimpan terpisah supaya bisa diganti */
+  --abu: #5e5e5e;
+  --garis: #d6d6d6;
+
+  --status-aktif: #0a0a0a;
+  --status-tenggang: #e4e4e4;
+  --status-habis: #5e5e5e;
+}
+
+@theme inline {
+  --color-latar: var(--latar);
+  --color-latar-2: var(--latar-2);
+  --color-tinta: var(--tinta);
+  --color-tinta-2: var(--tinta-2);
+  --color-aksen: var(--aksen);
+  --color-abu: var(--abu);
+  --color-garis: var(--garis);
+  --color-status-aktif: var(--status-aktif);
+  --color-status-tenggang: var(--status-tenggang);
+  --color-status-habis: var(--status-habis);
+
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-instrument-sans), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* Radius kecil saja: 6 px tombol/input, 10 px kartu. */
+  --radius-tombol: 6px;
+  --radius-kartu: 10px;
+
+  --ease-reveal: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+body {
+  background: var(--latar);
+  color: var(--tinta);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+/* Section hitam: teks sekunder memakai putih 64%, bukan abu baru. */
+.section-gelap {
+  background: var(--tinta);
+  color: var(--latar);
+  --abu: rgb(255 255 255 / 0.64);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
