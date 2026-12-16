@@ -53,7 +53,7 @@ export const projectSchema = z.object({
   summary: optionalText(200),
   cover_asset_id: assetId,
   gallery_asset_ids: z.array(z.uuid()).max(12, { error: "editor.errors.galleryMax" }).default([]),
-  links: z.array(z.object({ label: optionalText(40), url: urlSchema })).max(5, { error: "editor.errors.linksMax" }).default([]),
+  links: z.array(z.object({ label: optionalText(40), url: urlSchema.or(z.literal("")) })).max(5, { error: "editor.errors.linksMax" }).default([]),
   skill_tags: z.array(text(30)).max(12).default([]),
   case_study: z
     .object({ problem: optionalText(2000), process: optionalText(2000), result: optionalText(2000) })

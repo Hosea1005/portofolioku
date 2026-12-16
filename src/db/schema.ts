@@ -174,6 +174,7 @@ export const portfolios = pgTable("portfolios", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: uuid("user_id").notNull().unique().references(() => users.id), // BR-20: satu per pengguna
   subdomain: text("subdomain").notNull().unique(),
+  subdomainChangedAt: ts("subdomain_changed_at"), // PUB-01: ganti maksimal 1x per 30 hari
   profession: text("profession"),
   draftContent: jsonb("draft_content").notNull().default(sql`'{}'::jsonb`),
   appliedTemplateId: uuid("applied_template_id").references(() => templates.id),

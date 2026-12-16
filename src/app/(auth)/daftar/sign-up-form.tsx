@@ -23,7 +23,7 @@ export function SignUpForm() {
         <h2 className="text-xl font-medium">{t("auth.signUp.checkEmailTitle")}</h2>
         <p className="mt-2 text-abu">{t("auth.signUp.checkEmail", { email: sentTo })}</p>
         <Link
-          href="/app"
+          href="/app/mulai"
           className="mt-6 inline-flex h-12 w-full items-center justify-center rounded-tombol bg-aksen px-6 font-medium text-latar hover:bg-tinta-2"
         >
           {t("auth.signUp.continue")}

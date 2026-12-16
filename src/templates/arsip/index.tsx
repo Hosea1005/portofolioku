@@ -66,9 +66,9 @@ function Arsip({ content, theme, entitlements, assetUrl, cvUrl, badgeHref, previ
                   ))}
                 </div>
               ) : null}
-              {p.links.length ? (
+              {p.links.some((l) => l.url) ? (
                 <p className="mt-4 flex flex-wrap gap-4 text-sm">
-                  {p.links.map((l) => (
+                  {p.links.filter((l) => l.url).map((l) => (
                     <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer nofollow" className="underline decoration-[var(--t-accent)] decoration-2 underline-offset-4">
                       {l.label || new URL(l.url).hostname}
                     </a>

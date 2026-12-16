@@ -8,7 +8,8 @@ import { dirname, join, resolve, sep } from "node:path";
  * memeriksa izin. Jangan pernah menyajikan STORAGE_DIR sebagai folder statis.
  */
 function root(): string {
-  return resolve(process.env.STORAGE_DIR ?? "storage");
+  // turbopackIgnore: folder data runtime, bukan kode; jangan ikut di-trace ke output build.
+  return resolve(/*turbopackIgnore: true*/ process.env.STORAGE_DIR ?? "storage");
 }
 
 const KEY_PATTERN = /^[a-z0-9][a-z0-9_-]*(\/[a-z0-9][a-z0-9_.-]*)*$/;
@@ -21,7 +22,7 @@ export function isSafeKey(key: string): boolean {
 export function pathForKey(key: string): string {
   if (!isSafeKey(key)) throw new Error(`Kunci file tidak valid: ${key}`);
   const base = root();
-  const full = resolve(join(base, key));
+  const full = resolve(/*turbopackIgnore: true*/ join(/*turbopackIgnore: true*/ base, key));
   if (!full.startsWith(base + sep)) throw new Error(`Kunci file keluar dari folder penyimpanan: ${key}`);
   return full;
 }

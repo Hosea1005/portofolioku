@@ -1,0 +1,1 @@
+ALTER TABLE "portfolios" ADD COLUMN "subdomain_changed_at" timestamp with time zone;

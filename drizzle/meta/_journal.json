@@ -8,6 +8,20 @@
       "when": 1797394437472,
       "tag": "0000_fondasi",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797403383373,
+      "tag": "0001_subdomain_changed_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797403386710,
+      "tag": "0002_seed_templates",
+      "breakpoints": true
     }
   ]
 }

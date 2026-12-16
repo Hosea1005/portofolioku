@@ -24,7 +24,9 @@ export function catalogForProfession(profession: Profession): TemplateMeta[] {
 }
 
 /** Tema yang aman: kunci yang tidak dikenal template jatuh ke nilai bawaannya. */
-export function resolveTheme(meta: TemplateMeta, theme: Partial<TemplateTheme> | null | undefined): TemplateTheme {
+export function resolveTheme(
+  meta: { palettes: readonly { key: string }[]; fontPairs: readonly { key: string }[]; supportsDark: boolean; defaultTheme: TemplateTheme },
+  theme: Partial<TemplateTheme> | null | undefined): TemplateTheme {
   const d = meta.defaultTheme;
   return {
     accentKey: meta.palettes.some((p) => p.key === theme?.accentKey) ? (theme?.accentKey as string) : d.accentKey,

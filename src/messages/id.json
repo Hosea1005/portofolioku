@@ -224,7 +224,57 @@
     "unverified": "Emailmu belum diverifikasi. Kamu bisa menyiapkan portofolio, tapi baru bisa menerbitkan setelah verifikasi.",
     "next": "Editor portofolio dibangun di tahap berikutnya.",
     "resend": "Kirim ulang link verifikasi",
-    "resent": "Link baru sudah dikirim. Cek emailmu."
+    "resent": "Link baru sudah dikirim. Cek emailmu.",
+    "nav": {
+      "dashboard": "Dasbor",
+      "editor": "Editor",
+      "templates": "Template",
+      "label": "Navigasi akun"
+    },
+    "greetingShort": "Halo, {name}.",
+    "statusDraft": "draf · belum terbit",
+    "statusLive": "terbit",
+    "dashboard": {
+      "lead": "Portofoliomu, persis seperti yang dilihat rekruter.",
+      "leadDraft": "Ini pratinjau drafmu. Terbitkan supaya rekruter bisa membukanya.",
+      "copy": "Salin link",
+      "copied": "Tersalin",
+      "edit": "Edit portofolio",
+      "shareWa": "Bagikan ke WhatsApp",
+      "shareLinkedin": "Bagikan ke LinkedIn",
+      "shareText": "Ini portofolio saya: {url}",
+      "progressLabel": "kelengkapan",
+      "progressTitle": "{done} dari {total} langkah selesai.",
+      "progressDone": "Semua langkah selesai. Tinggal kirim linknya.",
+      "nextLabel": "langkah berikutnya",
+      "doneMark": "selesai",
+      "go": "Kerjakan",
+      "steps": {
+        "verifyEmail": "Verifikasi email supaya bisa terbit",
+        "profile": "Lengkapi nama, judul, dan bio",
+        "photo": "Pasang foto profil",
+        "firstProject": "Tambah proyek pertama",
+        "about": "Tulis cerita singkat di Tentang",
+        "threeProjects": "Tampilkan minimal 3 proyek",
+        "skills": "Tulis minimal 3 keahlian",
+        "contact": "Isi email atau WhatsApp kontak",
+        "cv": "Unggah CV dalam PDF",
+        "publish": "Terbitkan portofolio"
+      },
+      "statsLabel": "minggu ini",
+      "views": "kali dilihat",
+      "visitors": "pengunjung unik",
+      "clicks": "klik kontak",
+      "statsEmpty": "Angka muncul setelah portofolio terbit dan mulai dikunjungi.",
+      "collectionLabel": "koleksi template",
+      "collectionEmpty": "Kamu memakai template gratis. Template berbayar yang kamu beli akan muncul di sini dengan masa aktifnya.",
+      "browse": "Lihat semua template",
+      "noPortfolio": {
+        "title": "Belum ada portofolio.",
+        "body": "Isi data dasar sekali. Sekitar 5 menit.",
+        "cta": "Buat portofolio"
+      }
+    }
   },
   "admin": {
     "title": "Panel admin",
@@ -297,8 +347,150 @@
       "month": "Pilih bulan dan tahun.",
       "galleryMax": "Galeri maksimal 12 gambar. Hapus satu dulu.",
       "linksMax": "Maksimal 5 link per proyek.",
-      "whatsapp": "Nomor WhatsApp diawali 08 atau +62, misalnya 081234567890."
-    }
+      "whatsapp": "Nomor WhatsApp diawali 08 atau +62, misalnya 081234567890.",
+      "imageType": "Formatnya belum didukung. Pakai JPG, PNG, atau WebP.",
+      "imageTooBig": "Fotonya lebih dari 10 MB. Kecilkan dulu, lalu unggah lagi.",
+      "imageBroken": "Gambar ini tidak bisa dibaca. Coba simpan ulang sebagai JPG, lalu unggah lagi.",
+      "pdfType": "CV harus berupa file PDF.",
+      "pdfTooBig": "File CV lebih dari 5 MB. Kecilkan dulu, lalu unggah lagi.",
+      "empty": "Filenya kosong. Pilih file lain.",
+      "uploadFailed": "Unggahan gagal. Cek koneksi, lalu coba lagi.",
+      "auth": "Sesimu sudah habis. Masuk lagi, lalu ulangi.",
+      "themeFailed": "Template belum bisa dipasang. Coba lagi sebentar lagi."
+    },
+    "title": "Editor portofolio",
+    "save": {
+      "saving": "Menyimpan…",
+      "saved": "Draf tersimpan {time}",
+      "failed": "Gagal menyimpan, mencoba lagi",
+      "offline": "Kamu sedang offline. Perubahan disimpan di perangkat ini.",
+      "invalid": "Ada isian yang perlu diperbaiki. Draf belum disimpan.",
+      "idle": "Belum ada perubahan"
+    },
+    "leaveWarning": "Ada perubahan yang belum tersimpan.",
+    "publish": "Terbitkan perubahan",
+    "viewPublic": "Lihat halaman publik",
+    "backToDashboard": "Dasbor",
+    "tabs": {
+      "form": "Isi",
+      "preview": "Pratinjau"
+    },
+    "device": {
+      "label": "Tampilan pratinjau",
+      "desktop": "Desktop",
+      "mobile": "HP"
+    },
+    "sectionsNav": "Bagian portofolio",
+    "sections": {
+      "profile": "Profil",
+      "about": "Tentang",
+      "projects": "Proyek",
+      "experience": "Pengalaman",
+      "education": "Pendidikan",
+      "skills": "Keahlian",
+      "certificates": "Sertifikat",
+      "contact": "Kontak",
+      "appearance": "Tampilan"
+    },
+    "incomplete": "belum lengkap",
+    "hidden": "disembunyikan",
+    "sectionControls": {
+      "up": "Naikkan {name}",
+      "down": "Turunkan {name}",
+      "hide": "Sembunyikan",
+      "show": "Tampilkan"
+    },
+    "fields": {
+      "name": "Nama lengkap",
+      "headline": "Judul singkat",
+      "headlineHint": "Contoh: UI/UX Designer",
+      "city": "Kota",
+      "bio": "Bio satu kalimat",
+      "photo": "Foto profil",
+      "aboutBody": "Cerita singkat tentang kamu",
+      "projectTitle": "Judul proyek",
+      "role": "Peran",
+      "year": "Tahun",
+      "summary": "Ringkasan",
+      "cover": "Gambar sampul",
+      "gallery": "Galeri",
+      "links": "Tautan",
+      "linkLabel": "Label",
+      "linkUrl": "URL",
+      "tags": "Tag keahlian",
+      "caseStudy": "Studi kasus (opsional)",
+      "problem": "Masalah",
+      "process": "Proses",
+      "result": "Hasil",
+      "company": "Perusahaan atau organisasi",
+      "start": "Mulai",
+      "end": "Selesai",
+      "current": "Masih di sini",
+      "description": "Yang kamu kerjakan",
+      "school": "Kampus atau sekolah",
+      "degree": "Jenjang",
+      "field": "Jurusan",
+      "skills": "Keahlian",
+      "skillsHint": "Tekan Enter setelah setiap keahlian.",
+      "certName": "Nama sertifikat",
+      "issuer": "Penerbit",
+      "url": "Link sertifikat",
+      "email": "Email kontak",
+      "whatsapp": "Nomor WhatsApp",
+      "linkedin": "LinkedIn",
+      "github": "GitHub",
+      "behance": "Behance",
+      "cv": "File CV (PDF)"
+    },
+    "counter": "{count}/{max}",
+    "add": {
+      "project": "Tambah proyek",
+      "experience": "Tambah pengalaman",
+      "education": "Tambah pendidikan",
+      "certificate": "Tambah sertifikat",
+      "link": "Tambah tautan"
+    },
+    "item": {
+      "untitled": "Tanpa judul",
+      "edit": "Ubah",
+      "close": "Tutup",
+      "up": "Naikkan",
+      "down": "Turunkan",
+      "hide": "Sembunyikan dari halaman",
+      "show": "Tampilkan di halaman",
+      "delete": "Hapus",
+      "confirmDelete": "Yakin hapus?",
+      "hiddenBadge": "disembunyikan"
+    },
+    "undo": {
+      "deleted": "{name} dihapus.",
+      "action": "Urungkan"
+    },
+    "projectLimit": "Proyek ini tersimpan, tapi template gratis hanya menampilkan 6 proyek.",
+    "upload": {
+      "choose": "Pilih gambar",
+      "replace": "Ganti",
+      "remove": "Hapus",
+      "uploading": "Mengunggah…",
+      "chooseCv": "Unggah CV",
+      "replaceCv": "Ganti CV",
+      "cvReady": "CV terpasang",
+      "addGallery": "Tambah gambar",
+      "hint": "JPG, PNG, atau WebP. Maksimal 10 MB.",
+      "cvHint": "PDF, maksimal 5 MB."
+    },
+    "appearance": {
+      "template": "Template",
+      "use": "Pakai template ini",
+      "current": "terpasang",
+      "accent": "Warna aksen",
+      "font": "Pasangan huruf",
+      "mode": "Mode",
+      "light": "Terang",
+      "dark": "Gelap",
+      "unsupported": "Bagian {sections} tidak didukung template ini. Isinya tetap tersimpan."
+    },
+    "previewTitle": "Pratinjau portofolio"
   },
   "catalog": {
     "garis": "Daftar proyek bernomor yang padat. Rekruter memindai judul, peran, dan tahun dalam hitungan detik.",
@@ -360,6 +552,53 @@
     },
     "closing": {
       "title": "Siap menunjukkan karyamu?"
+    }
+  },
+  "onboarding": {
+    "title": "Buat portofolio",
+    "step": "langkah {n} dari 4",
+    "back": "Kembali",
+    "next": "Lanjut",
+    "profession": {
+      "title": "Kamu bekerja di bidang apa?",
+      "body": "Kami taruh template yang cocok di urutan atas.",
+      "options": {
+        "uiux": "UI/UX",
+        "developer": "Developer",
+        "graphic": "Desain grafis",
+        "photo_video": "Foto dan video",
+        "writer_marketer": "Penulis dan marketer",
+        "other": "Lainnya"
+      }
+    },
+    "template": {
+      "title": "Pilih tampilan awal",
+      "body": "Bisa diganti kapan saja. Isimu tidak ikut berubah.",
+      "recommended": "cocok untuk bidangmu",
+      "free": "Gratis",
+      "preview": "Lihat contoh"
+    },
+    "basics": {
+      "title": "Data dasar",
+      "body": "Cukup ini dulu. Sisanya diisi di editor."
+    },
+    "subdomain": {
+      "title": "Pilih alamat portofoliomu",
+      "label": "Alamat",
+      "checking": "Mengecek…",
+      "available": "{url} bisa dipakai.",
+      "submit": "Masuk ke editor",
+      "problems": {
+        "tooShort": "Minimal 3 karakter.",
+        "tooLong": "Maksimal 30 karakter.",
+        "format": "Pakai huruf kecil, angka, dan tanda hubung. Tidak boleh diawali atau diakhiri tanda hubung.",
+        "reserved": "Alamat ini tidak bisa dipakai. Coba variasi lain.",
+        "taken": "Alamat ini sudah dipakai orang lain. Coba tambah angka atau nama tengah."
+      }
+    },
+    "errors": {
+      "exists": "Kamu sudah punya portofolio. Kami arahkan ke editor.",
+      "failed": "Portofolio belum bisa dibuat. Coba lagi sebentar lagi."
     }
   }
 }

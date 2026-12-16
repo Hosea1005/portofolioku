@@ -82,9 +82,9 @@ function Garis({ content, theme, entitlements, assetUrl, cvUrl, badgeHref, previ
                       ))}
                     </ul>
                   ) : null}
-                  {p.links.length ? (
+                  {p.links.some((l) => l.url) ? (
                     <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
-                      {p.links.map((l) => (
+                      {p.links.filter((l) => l.url).map((l) => (
                         <li key={l.url}>
                           <a href={l.url} rel="noopener noreferrer nofollow" target="_blank" className="font-medium text-[var(--t-accent)] underline underline-offset-4">
                             {l.label || new URL(l.url).hostname} ↗
