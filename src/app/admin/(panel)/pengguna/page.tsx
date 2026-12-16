@@ -11,7 +11,7 @@ import { formatJakartaDate } from "@/lib/licensing";
 export default function AdminUsersPage({ searchParams }: PageProps<"/admin/pengguna">) {
   return (
     <>
-      <h1 className="font-serif text-[48px] leading-[0.95]">{t("admin.users.title")}</h1>
+      <h1 className="font-serif text-[32px] leading-none md:text-[40px]">{t("admin.users.title")}</h1>
       <Suspense fallback={<p className="mt-8 text-abu">{t("common.loading")}</p>}>
         <Results searchParams={searchParams} />
       </Suspense>

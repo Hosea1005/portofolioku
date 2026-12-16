@@ -12,7 +12,7 @@ import { formatRupiah } from "@/lib/pricing";
 export default function AdminReportsPage({ searchParams }: PageProps<"/admin/laporan">) {
   return (
     <>
-      <h1 className="font-serif text-[48px] leading-[0.95]">{t("admin.reports.title")}</h1>
+      <h1 className="font-serif text-[32px] leading-none md:text-[40px]">{t("admin.reports.title")}</h1>
       <Suspense fallback={<p className="mt-8 text-abu">{t("common.loading")}</p>}>
         <Reports searchParams={searchParams} />
       </Suspense>

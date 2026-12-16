@@ -5,7 +5,7 @@ import { MfaForm } from "./mfa-form";
 
 export default function AdminMfaPage() {
   return (
-    <div className="mx-auto w-full max-w-[400px] pt-8">
+    <div className="mx-auto w-full max-w-[400px] px-6 py-16">
       <h1 className="text-[28px] font-medium tracking-[-0.02em]">{t("admin.mfa.title")}</h1>
       <Suspense fallback={<p className="mt-6 text-abu">{t("common.loading")}</p>}>
         <Gate />

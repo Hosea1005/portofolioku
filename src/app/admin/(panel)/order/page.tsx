@@ -1,5 +1,6 @@
 import { and, desc, eq, gte, ilike, lte, type SQL } from "drizzle-orm";
 import Link from "next/link";
+import { ORDER_TONE, StatusChip } from "@/components/admin/status-chip";
 import { Suspense } from "react";
 import { getDb } from "@/db";
 import { orders, templates, users } from "@/db/schema";
@@ -19,7 +20,7 @@ type Status = (typeof STATUSES)[number];
 export default function AdminOrdersPage({ searchParams }: PageProps<"/admin/order">) {
   return (
     <>
-      <h1 className="font-serif text-[48px] leading-[0.95]">{t("admin.orders.title")}</h1>
+      <h1 className="font-serif text-[32px] leading-none md:text-[40px]">{t("admin.orders.title")}</h1>
       <Suspense fallback={<p className="mt-8 text-abu">{t("common.loading")}</p>}>
         <Orders searchParams={searchParams} />
       </Suspense>
@@ -113,7 +114,7 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin/order"
         {rows.map((r) => (
           <li key={r.o.id}>
             <details className="py-3">
-              <summary className="cursor-pointer list-none"><OrderLine row={r} /></summary>
+              <summary className="-mx-2 cursor-pointer list-none rounded-tombol px-2 py-1 transition-colors duration-150 hover:bg-latar-2"><OrderLine row={r} /></summary>
               <div className="mt-4 grid gap-6 md:grid-cols-2">
                 <dl className="grid grid-cols-[120px_1fr] gap-y-1 text-sm">
                   <dt className="text-abu">{t("admin.orders.unit")}</dt><dd className="font-mono">{formatRupiah(r.o.unitPrice)}</dd>
@@ -164,8 +165,11 @@ function OrderLine({ row }: { row: { o: typeof orders.$inferSelect; name: string
         <span className="ml-3 text-[15px]">{row.name}</span>
         <Link href={`/admin/pengguna/${row.userId}`} className="ml-3 font-mono text-xs text-abu underline-offset-4 hover:underline">{row.email}</Link>
       </span>
-      <span className="font-mono text-xs">
-        {formatRupiah(row.o.total)} · {t(`checkout.types.${row.o.type}`)} · {t(`transactions.status.${row.o.status}`)} · {formatJakartaDate(row.o.createdAt)}
+      <span className="flex items-center gap-3 font-mono text-xs">
+        <span>
+          {formatRupiah(row.o.total)} · {t(`checkout.types.${row.o.type}`)} · {formatJakartaDate(row.o.createdAt)}
+        </span>
+        <StatusChip tone={ORDER_TONE[row.o.status] ?? "muted"}>{t(`transactions.status.${row.o.status}`)}</StatusChip>
       </span>
     </div>
   );

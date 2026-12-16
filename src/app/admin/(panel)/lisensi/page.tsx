@@ -1,5 +1,6 @@
 import { and, asc, eq, gte, isNotNull, isNull, lt, or, type SQL } from "drizzle-orm";
 import Link from "next/link";
+import { LICENSE_TONE, StatusChip } from "@/components/admin/status-chip";
 import { Suspense } from "react";
 import { getDb } from "@/db";
 import { licenses, templates, users } from "@/db/schema";
@@ -14,7 +15,7 @@ import { extendLicenseAction, revokeLicenseAction } from "./actions";
 export default function AdminLicensesPage({ searchParams }: PageProps<"/admin/lisensi">) {
   return (
     <>
-      <h1 className="font-serif text-[48px] leading-[0.95]">{t("admin.licenses.title")}</h1>
+      <h1 className="font-serif text-[32px] leading-none md:text-[40px]">{t("admin.licenses.title")}</h1>
       <Suspense fallback={<p className="mt-8 text-abu">{t("common.loading")}</p>}>
         <Licenses searchParams={searchParams} />
       </Suspense>
@@ -61,14 +62,18 @@ async function Licenses({ searchParams }: { searchParams: PageProps<"/admin/lise
         {rows.map(({ l, name, email }) => (
           <li key={l.id}>
             <details className="py-3">
-              <summary className="flex cursor-pointer list-none flex-wrap items-baseline justify-between gap-3">
+              <summary className="-mx-2 flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 rounded-tombol px-2 py-1 transition-colors duration-150 hover:bg-latar-2">
                 <span>
                   {name}
                   <Link href={`/admin/pengguna/${l.userId}`} className="ml-3 font-mono text-xs text-abu underline-offset-4 hover:underline">{email}</Link>
                 </span>
-                <span className="font-mono text-xs">
-                  {t(`collection.status.${effectiveStatus(l, now)}`).toLowerCase()} · {formatJakartaDate(l.expiresAt)} · {l.source}
-                  {l.revokedAt ? ` · ${t("admin.licenses.revoked")}` : ""}
+                <span className="flex items-center gap-3 font-mono text-xs">
+                  <span>
+                    {formatJakartaDate(l.expiresAt)} · {l.source}
+                  </span>
+                  <StatusChip tone={l.revokedAt ? "muted" : LICENSE_TONE[effectiveStatus(l, now)]}>
+                    {l.revokedAt ? t("admin.licenses.revoked") : t(`collection.status.${effectiveStatus(l, now)}`).toLowerCase()}
+                  </StatusChip>
                 </span>
               </summary>
               {canManage ? (

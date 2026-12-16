@@ -24,7 +24,7 @@ async function List() {
   const missing = CATALOG.filter((m) => !rows.some((r) => r.slug === m.slug));
   return (
     <>
-      <h1 className="font-serif text-[48px] leading-[0.95]">{t("admin.templates.title")}</h1>
+      <h1 className="font-serif text-[32px] leading-none md:text-[40px]">{t("admin.templates.title")}</h1>
       <table className="mt-10 w-full text-left text-[15px]">
         <thead>
           <tr className="border-b border-tinta font-mono text-xs text-abu">

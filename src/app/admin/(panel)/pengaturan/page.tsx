@@ -16,7 +16,7 @@ import { saveAiLimitAction, saveBlockedAction, saveDefaultFreeAction, savePaymen
 export default function AdminSettingsPage() {
   return (
     <>
-      <h1 className="font-serif text-[48px] leading-[0.95]">{t("admin.settings.title")}</h1>
+      <h1 className="font-serif text-[32px] leading-none md:text-[40px]">{t("admin.settings.title")}</h1>
       <Suspense fallback={<p className="mt-8 text-abu">{t("common.loading")}</p>}>
         <Settings />
       </Suspense>

@@ -9,7 +9,7 @@ import { t } from "@/lib/i18n";
 export default function AdminAuditPage({ searchParams }: PageProps<"/admin/audit">) {
   return (
     <>
-      <h1 className="font-serif text-[48px] leading-[0.95]">{t("admin.audit.title")}</h1>
+      <h1 className="font-serif text-[32px] leading-none md:text-[40px]">{t("admin.audit.title")}</h1>
       <Suspense fallback={<p className="mt-8 text-abu">{t("common.loading")}</p>}>
         <Audit searchParams={searchParams} />
       </Suspense>

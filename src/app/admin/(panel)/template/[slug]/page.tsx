@@ -38,7 +38,7 @@ async function Edit({ params }: { params: PageProps<"/admin/template/[slug]">["p
   return (
     <>
       <p className="font-mono text-xs text-abu">{row.slug}</p>
-      <h1 className="mt-2 font-serif text-[48px] leading-[0.95]">{row.name}</h1>
+      <h1 className="mt-2 font-serif text-[32px] leading-none md:text-[40px]">{row.name}</h1>
       <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_280px]">
         <TemplateForm
           slug={row.slug}

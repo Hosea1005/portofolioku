@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 // Pemeriksaan peran pertama ada di src/proxy.ts (memberi HTTP 404 asli).
 // Setiap halaman admin memanggil requireStaff() lagi sebagai lapisan kedua.
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
-  return <div className="flex flex-1 flex-col px-6 py-10 md:px-12">{children}</div>;
+  return <div className="flex flex-1 flex-col">{children}</div>;
 }

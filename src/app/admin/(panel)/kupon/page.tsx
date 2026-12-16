@@ -32,7 +32,7 @@ async function Coupons() {
 
   return (
     <>
-      <h1 className="font-serif text-[48px] leading-[0.95]">{t("admin.coupons.title")}</h1>
+      <h1 className="font-serif text-[32px] leading-none md:text-[40px]">{t("admin.coupons.title")}</h1>
       <ul className="mt-10 divide-y divide-garis border-y border-tinta">
         {rows.map((c) => {
           const u = usage.find((x) => x.id === c.id);

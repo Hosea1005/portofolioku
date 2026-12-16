@@ -57,7 +57,7 @@ async function Detail({ params }: { params: PageProps<"/admin/pengguna/[id]">["p
   return (
     <>
       <p className="font-mono text-xs text-abu">{user.email} · {user.role}{user.disabledAt ? ` · ${t("admin.users.disabled")}` : ""}</p>
-      <h1 className="mt-2 font-serif text-[48px] leading-[0.95]">{user.name}</h1>
+      <h1 className="mt-2 font-serif text-[32px] leading-none md:text-[40px]">{user.name}</h1>
       <dl className="mt-6 grid gap-x-8 gap-y-2 text-[15px] sm:grid-cols-[160px_1fr]">
         <dt className="text-abu">{t("admin.users.joined")}</dt>
         <dd>{formatJakartaDate(user.createdAt)}</dd>
