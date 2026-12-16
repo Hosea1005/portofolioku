@@ -9,6 +9,9 @@ export type TemplateOption = {
   name: string;
   description: string;
   isFree: boolean;
+  /** BR-22: gratis, atau berbayar dengan lisensi active/grace. */
+  usable: boolean;
+  priceLabel: string | null;
   supportsDark: boolean;
   supportedSections: SectionKey[];
   palettes: { key: string; label: string; accent: string }[];
@@ -44,6 +47,7 @@ export function AppearancePanel({
   error?: string;
 }) {
   const current = options.find((o) => o.slug === selected) ?? options[0];
+  const selectedOption = options.find((o) => o.slug === selected);
   const unsupported = usedSections.filter((s) => !current.supportedSections.includes(s));
   return (
     <div className="grid gap-6">
@@ -62,7 +66,12 @@ export function AppearancePanel({
                 <span className="flex items-baseline gap-2">
                   <span className="font-medium">{o.name}</span>
                   <span className="font-mono text-xs text-abu">
-                    {[o.isFree ? t("landing.store.free") : "", o.slug === applied ? t("editor.appearance.current") : ""].filter(Boolean).join(" · ")}
+                    {[
+                      o.isFree ? t("landing.store.free") : o.usable ? t("editor.appearance.owned") : (o.priceLabel ?? ""),
+                      o.slug === applied ? t("editor.appearance.current") : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </span>
                 </span>
                 <span className="text-sm text-abu">{o.description}</span>
@@ -78,7 +87,14 @@ export function AppearancePanel({
         </p>
       ) : null}
 
-      {selected !== applied ? (
+      {selected !== applied && selectedOption && !selectedOption.usable ? (
+        <div className="grid gap-2">
+          <a href={`/app/checkout/${selectedOption.slug}`} className="tombol-garis justify-center">
+            {t("editor.appearance.buy")}
+          </a>
+          <p className="text-sm text-abu">{t("editor.appearance.buyNote")}</p>
+        </div>
+      ) : selected !== applied ? (
         <div className="grid gap-2">
           <button type="button" onClick={onApply} disabled={busy} className="tombol-garis justify-center disabled:opacity-60">
             {busy ? t("common.loading") : t("editor.appearance.use")}

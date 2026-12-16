@@ -230,7 +230,8 @@
       "editor": "Editor",
       "templates": "Template",
       "label": "Navigasi akun",
-      "settings": "Pengaturan"
+      "settings": "Pengaturan",
+      "collection": "Koleksi"
     },
     "greetingShort": "Halo, {name}.",
     "statusDraft": "draf · belum terbit",
@@ -274,7 +275,11 @@
         "title": "Belum ada portofolio.",
         "body": "Isi data dasar sekali. Sekitar 5 menit.",
         "cta": "Buat portofolio"
-      }
+      },
+      "graceBanner": "Template {name} habis masa aktifnya. Perpanjang sebelum {date} supaya tampilannya tidak berubah.",
+      "renewCta": "Perpanjang",
+      "collectionActive": "{name} aktif sampai {date}",
+      "collectionLink": "Buka koleksi"
     }
   },
   "admin": {
@@ -304,6 +309,10 @@
     "reset": {
       "subject": "Atur ulang password Portofolioku",
       "body": "Halo {name},\n\nBuka link ini untuk membuat password baru:\n{url}\n\nLink berlaku 1 jam. Kalau kamu tidak meminta ini, abaikan email ini. Passwordmu tidak berubah."
+    },
+    "receipt": {
+      "subject": "Bukti bayar {invoice}",
+      "body": "Halo {name},\n\nPembayaranmu sudah kami terima.\n\nNomor invoice: {invoice}\nTemplate: {template}\nDibayar: {total}\nAktif sampai: {expires}\n\nInvoice bisa diunduh di {url}\n\nTerima kasih sudah memakai Portofolioku."
     }
   },
   "template": {
@@ -489,7 +498,10 @@
       "mode": "Mode",
       "light": "Terang",
       "dark": "Gelap",
-      "unsupported": "Bagian {sections} tidak didukung template ini. Isinya tetap tersimpan."
+      "unsupported": "Bagian {sections} tidak didukung template ini. Isinya tetap tersimpan.",
+      "buy": "Beli template ini",
+      "buyNote": "Pratinjau di samping memakai isimu. Template berbayar terpasang setelah pembayaran.",
+      "owned": "aktif"
     },
     "previewTitle": "Pratinjau portofolio"
   },
@@ -656,5 +668,133 @@
       "body": "Pemiliknya sudah menghapus portofolio ini. Kalau kamu butuh, hubungi orangnya langsung.",
       "cta": "Buat portofolio gratis"
     }
+  },
+  "shop": {
+    "title": "Template",
+    "label": "toko template",
+    "heading": "Pilih yang cocok dengan bidangmu.",
+    "lead": "Template gratis bisa dipakai selamanya. Template berbayar aktif 1 bulan dan diperpanjang manual.",
+    "free": "Gratis",
+    "price": "{first} untuk bulan pertama, lalu {renewal}/bulan",
+    "buy": "Beli",
+    "use": "Pakai gratis",
+    "owned": "Sudah punya",
+    "preview": "Lihat contoh {name}"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "label": "checkout",
+    "types": {
+      "first_purchase": "beli pertama",
+      "renewal": "perpanjangan 1 bulan",
+      "reactivation": "aktifkan lagi"
+    },
+    "heading": "Template {name}",
+    "firstPrice": "Harga bulan pertama",
+    "renewalPrice": "Perpanjangan per bulan",
+    "lockedPrice": "Harga perpanjanganmu terkunci di {price} selama tidak lewat masa tenggang.",
+    "expires": "Aktif sampai",
+    "unitPrice": "Harga",
+    "discount": "Diskon kupon {code}",
+    "total": "Total",
+    "coupon": "Kode kupon",
+    "couponApply": "Pakai kupon",
+    "couponRemove": "Hapus kupon",
+    "couponApplied": "Kupon {code} terpasang.",
+    "pay": "Bayar {total}",
+    "payFree": "Aktifkan sekarang",
+    "busy": "Menyiapkan pembayaran…",
+    "otherActive": "Template {name} masih aktif sampai {date}. Masa aktifnya tetap berjalan walau kamu ganti ke template ini.",
+    "manual": "Tidak ada perpanjangan otomatis. Kami kirim pengingat sebelum masa aktif habis.",
+    "methods": "Bayar dengan QRIS, GoPay, ShopeePay, atau virtual account.",
+    "problems": {
+      "template": "Template ini tidak bisa dibeli. Pilih template lain di toko.",
+      "templateInactive": "Template ini sudah tidak dijual. Pilih template lain di toko.",
+      "renewalDisabled": "Template ini tidak bisa diperpanjang lagi. Masa aktifmu tetap berjalan sampai habis.",
+      "tooFarAhead": "Kamu sudah bayar sampai {date}. Perpanjang lagi setelah masa aktifnya kurang dari 2 bulan.",
+      "paymentsOff": "Pembayaran belum aktif di server ini. Hubungi admin.",
+      "snapFailed": "Halaman pembayaran belum bisa dibuka. Coba lagi sebentar lagi.",
+      "auth": "Sesi login habis. Masuk lagi, lalu ulangi pembayaran.",
+      "failed": "Pembayaran belum bisa disiapkan. Coba lagi sebentar lagi."
+    },
+    "coupons": {
+      "notFound": "Kode kupon tidak ditemukan. Periksa lagi ejaannya.",
+      "inactive": "Kupon ini sudah tidak berlaku.",
+      "notStarted": "Kupon ini belum mulai berlaku.",
+      "expired": "Kupon sudah kedaluwarsa.",
+      "usedUp": "Kupon sudah habis dipakai.",
+      "usedByYou": "Kamu sudah memakai kupon ini.",
+      "firstPurchaseOnly": "Kupon ini hanya untuk pembelian pertama.",
+      "renewalOnly": "Kupon ini hanya untuk perpanjangan.",
+      "otherTemplate": "Kupon ini tidak berlaku untuk template ini."
+    }
+  },
+  "order": {
+    "title": "Status pembayaran",
+    "label": "status pembayaran",
+    "code": "Nomor order {code}",
+    "pending": "Menunggu pembayaran.",
+    "pendingBody": "Halaman ini memeriksa status otomatis. Kalau sudah bayar, tunggu sebentar.",
+    "pendingLong": "Pembayaran belum kami terima. Kalau sudah bayar, statusnya berubah dalam 1 jam. Kamu boleh menutup halaman ini.",
+    "continue": "Lanjutkan pembayaran",
+    "paid": "Template aktif sampai {date}.",
+    "paidBody": "Template sudah terpasang di portofoliomu.",
+    "view": "Lihat portofolio",
+    "edit": "Buka editor",
+    "expired": "Waktu pembayaran habis.",
+    "expiredBody": "Order ini kedaluwarsa dan tidak ditagih. Buat order baru dari toko.",
+    "failed": "Pembayaran gagal.",
+    "failedBody": "Tidak ada uang yang ditagih. Coba lagi dengan metode lain.",
+    "refunded": "Pembayaran dikembalikan.",
+    "refundedBody": "Order ini sudah direfund oleh admin.",
+    "needs_review": "Pembayaran sedang diperiksa.",
+    "needs_reviewBody": "Ada perbedaan nominal. Admin akan memeriksa dan menghubungimu lewat email.",
+    "again": "Kembali ke toko",
+    "history": "Riwayat transaksi"
+  },
+  "collection": {
+    "title": "Koleksi",
+    "label": "koleksi",
+    "heading": "Koleksi template",
+    "empty": "Kamu belum membeli template berbayar. Template gratis selalu bisa dipakai.",
+    "browse": "Lihat template",
+    "status": {
+      "active": "Aktif",
+      "grace": "Masa tenggang",
+      "expired": "Habis"
+    },
+    "until": "sampai {date}",
+    "graceUntil": "tampilan bertahan sampai {date}",
+    "ended": "habis {date}",
+    "renew": "Perpanjang {price}",
+    "reactivate": "Aktifkan lagi {price}",
+    "use": "Pakai",
+    "inUse": "terpasang",
+    "history": "Riwayat transaksi"
+  },
+  "transactions": {
+    "title": "Riwayat transaksi",
+    "label": "riwayat transaksi",
+    "heading": "Riwayat transaksi",
+    "empty": "Belum ada transaksi.",
+    "invoice": "Invoice",
+    "continue": "Lanjutkan bayar",
+    "status": {
+      "pending": "menunggu",
+      "paid": "dibayar",
+      "expired": "kedaluwarsa",
+      "failed": "gagal",
+      "refunded": "direfund",
+      "needs_review": "diperiksa"
+    },
+    "print": "Simpan sebagai PDF",
+    "invoiceTitle": "Invoice {number}",
+    "billedTo": "Ditagihkan ke",
+    "item": "Item",
+    "paidAt": "Dibayar",
+    "method": "Metode",
+    "activeUntil": "Aktif sampai",
+    "seller": "Portofolioku",
+    "back": "Kembali ke riwayat"
   }
 }

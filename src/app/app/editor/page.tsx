@@ -27,7 +27,7 @@ async function EditorLoader({ searchParams }: { searchParams: PageProps<"/app/ed
   const initialSection = SECTION_KEYS.find((k) => k === bagian);
   const portfolio = await getOwnPortfolio(user.id);
   if (!portfolio) redirect("/app/mulai");
-  const options = await templateOptions();
+  const options = await templateOptions(user.id, new Date());
   const applied = await templateRowBySlug(portfolio.templateSlug);
   const rights = applied ? await entitlementsFor(user.id, applied, new Date()) : null;
 

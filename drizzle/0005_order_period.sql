@@ -1,0 +1,1 @@
+ALTER TABLE "orders" ADD COLUMN "period_ends_at" timestamp with time zone;

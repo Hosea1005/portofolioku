@@ -12,6 +12,8 @@ export type StoreItem = {
   priceLabel: string;
   previewSrc: string;
   previewTitle: string;
+  /** Aksi di bawah kartu, mis. "Beli" ke checkout. */
+  action?: { href: string; label: string };
 };
 
 type Filter = { key: string; label: string };
@@ -77,6 +79,11 @@ export function StoreGrid({
                 <p className="mt-1 font-mono text-xs text-abu">{item.professionLabels.join(" · ")}</p>
                 <p className="mt-2 max-w-[44ch] text-[15px] text-abu">{item.description}</p>
               </Link>
+              {item.action ? (
+                <Link href={item.action.href} className="mt-4 inline-flex items-center gap-2 text-[15px] font-medium underline-offset-4 hover:underline">
+                  {item.action.label} <span aria-hidden className="panah">→</span>
+                </Link>
+              ) : null}
             </li>
           ))}
         </ul>

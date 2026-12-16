@@ -69,3 +69,17 @@ Isi `CRON_SECRET` dengan string acak minimal 32 karakter, lalu pasang cron di se
 ```
 
 Job memperbarui status lisensi dan memasang template fallback untuk lisensi yang sudah lewat masa tenggang. Di Windows saat development, jalankan perintah `curl` yang sama ke `http://localhost:3000` secara manual.
+
+### Pembayaran Midtrans (sandbox)
+
+1. Buat akun di dashboard Midtrans, pilih mode Sandbox, lalu salin Server Key dan Client Key ke `MIDTRANS_SERVER_KEY` dan `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY`. `MIDTRANS_IS_PRODUCTION=false`.
+2. Di Settings > Payment > Notification URL, isi `https://portofolioku.id/api/webhooks/midtrans`. Saat development, Midtrans tidak bisa menjangkau `localhost`, jadi pakai tunnel (mis. ngrok) atau jalankan rekonsiliasi manual di bawah.
+3. Pasang rekonsiliasi tiap jam. Order pending berumur 30 menit sampai 25 jam dicek ke Get Status API, untuk menangkap webhook yang hilang:
+
+```
+0 * * * * curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://portofolioku.id/api/cron/rekonsiliasi
+```
+
+Status bayar hanya berubah lewat webhook yang signature-nya valid dan sudah dikonfirmasi Get Status API, atau lewat rekonsiliasi. Halaman redirect setelah bayar hanya membaca status. Metode bayar default: QRIS, GoPay, ShopeePay, dan VA. VA mati otomatis untuk total di bawah Rp50.000 (setting `payments.vaMinAmount`).
+
+Halaman toko `/template` dirender saat build dan disegarkan tiap jam, jadi `npm run build` membaca database yang ada di `DATABASE_URL`.

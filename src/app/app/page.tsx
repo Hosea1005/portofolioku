@@ -9,6 +9,8 @@ import { Reveal } from "@/components/reveal";
 import { requireUser } from "@/lib/auth/dal";
 import { displayUrlFor, publicUrlFor } from "@/lib/env";
 import { t } from "@/lib/i18n";
+import { effectiveStatus, formatJakartaDate, graceEndsAt } from "@/lib/licensing";
+import { listLicensesForUser } from "@/lib/payments/orders";
 import { portfolioProgress } from "@/lib/portfolio/progress";
 import { getOwnPortfolio } from "@/lib/portfolio/repo";
 import { FREE_ENTITLEMENTS } from "@/templates/catalog";
@@ -58,6 +60,10 @@ async function Dashboard() {
   const display = displayUrlFor(portfolio.subdomain);
   const share = encodeURIComponent(t("app.dashboard.shareText", { url }));
   const next = progress.steps.filter((s) => !s.done);
+  const now = new Date();
+  const owned = (await listLicensesForUser(user.id)).map(({ l, name, slug }) => ({ name, slug, expiresAt: l.expiresAt, graceEnd: graceEndsAt(l), status: effectiveStatus(l, now) }));
+  // Alur 4: banner masa tenggang untuk template yang sedang terpasang.
+  const inGrace = owned.find((o) => o.status === "grace" && o.slug === portfolio.templateSlug);
 
   return (
     <main className="flex-1">
@@ -69,6 +75,12 @@ async function Dashboard() {
               {t("app.greetingShort", { name: firstName })}
             </h1>
             <p className="mt-6 max-w-[34ch] text-abu">{portfolio.isPublished ? t("app.dashboard.lead") : t("app.dashboard.leadDraft")}</p>
+            {inGrace ? (
+              <div role="status" className="mt-8 border-l-2 border-latar pl-4">
+                <p>{t("app.dashboard.graceBanner", { name: inGrace.name, date: formatJakartaDate(inGrace.graceEnd) })}</p>
+                <Link href={`/app/checkout/${inGrace.slug}`} className="mt-2 inline-block underline underline-offset-4">{t("app.dashboard.renewCta")}</Link>
+              </div>
+            ) : null}
             {!user.emailVerified ? (
               <div role="status" className="mt-8 border-l-2 border-latar pl-4">
                 <p>{t("app.unverified")}</p>
@@ -174,8 +186,26 @@ async function Dashboard() {
         </div>
         <div className="lg:col-span-4 lg:col-start-9">
           <p className="font-mono text-xs text-abu">{t("app.dashboard.collectionLabel")}</p>
-          <p className="mt-6 border-t border-tinta pt-6 text-abu">{t("app.dashboard.collectionEmpty")}</p>
-          <Link href="/#template" className="mt-6 inline-block underline underline-offset-4">{t("app.dashboard.browse")}</Link>
+          {owned.length === 0 ? (
+            <>
+              <p className="mt-6 border-t border-tinta pt-6 text-abu">{t("app.dashboard.collectionEmpty")}</p>
+              <Link href="/template" className="mt-6 inline-block underline underline-offset-4">{t("app.dashboard.browse")}</Link>
+            </>
+          ) : (
+            <>
+              <ul className="mt-6 divide-y divide-garis border-y border-tinta">
+                {owned.map((o) => (
+                  <li key={o.name} className="py-4">
+                    <p className="font-medium">{o.name}</p>
+                    <p className="mt-1 font-mono text-xs text-abu">
+                      {t(`collection.status.${o.status}`).toLowerCase()} · {formatJakartaDate(o.expiresAt)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              <Link href="/app/koleksi" className="mt-6 inline-block underline underline-offset-4">{t("app.dashboard.collectionLink")}</Link>
+            </>
+          )}
         </div>
       </section>
     </main>

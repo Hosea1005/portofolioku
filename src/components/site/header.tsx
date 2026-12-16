@@ -9,7 +9,7 @@ export function SiteHeader() {
         {t("common.brand")}
       </Link>
       <nav aria-label={t("landing.nav.menu")} className="flex items-center gap-5 text-[15px] md:gap-8">
-        <Link href="/#template" className="hidden hover:underline sm:inline">
+        <Link href="/template" className="hidden hover:underline sm:inline">
           {t("landing.nav.templates")}
         </Link>
         <Link href="/#harga" className="hidden hover:underline sm:inline">

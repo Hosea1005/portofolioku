@@ -24,7 +24,7 @@ export default function MulaiPage() {
 async function Loader() {
   const user = await requireUser();
   if (await getOwnPortfolio(user.id)) redirect("/app/editor");
-  const options = await templateOptions();
+  const options = await templateOptions(user.id, new Date());
   return (
     <Onboarding
       name={user.name}

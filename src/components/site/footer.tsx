@@ -10,7 +10,7 @@ export function SiteFooter() {
         <nav aria-label={t("landing.footer.product")} className="md:col-span-3 md:col-start-7">
           <p className="font-mono text-xs text-abu">{t("landing.footer.product")}</p>
           <ul className="mt-3 grid gap-2">
-            <li><Link href="/#template" className="hover:underline">{t("landing.nav.templates")}</Link></li>
+            <li><Link href="/template" className="hover:underline">{t("landing.nav.templates")}</Link></li>
             <li><Link href="/#harga" className="hover:underline">{t("landing.nav.pricing")}</Link></li>
             <li><Link href="/daftar" className="hover:underline">{t("landing.cta")}</Link></li>
           </ul>

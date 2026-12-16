@@ -29,6 +29,20 @@
       "when": 1797405674696,
       "tag": "0003_fallback_from_template",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797406074837,
+      "tag": "0004_invoice_seq",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797406787142,
+      "tag": "0005_order_period",
+      "breakpoints": true
     }
   ]
 }

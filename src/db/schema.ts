@@ -279,6 +279,8 @@ export const orders = pgTable(
     snapRedirectUrl: text("snap_redirect_url"),
     paidAt: ts("paid_at"),
     expiresAt: ts("expires_at"),
+    /** Akhir masa aktif yang dibayar order ini (untuk invoice dan bukti bayar). */
+    periodEndsAt: ts("period_ends_at"),
     invoiceNumber: text("invoice_number").unique(),
     createdAt: createdAt(),
   },
