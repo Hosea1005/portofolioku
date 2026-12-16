@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Field, FormError, SubmitButton, useZodForm } from "@/components/form";
 import { authClient } from "@/lib/auth/client";
 import { authErrorKey } from "@/lib/auth/errors";
@@ -8,13 +8,12 @@ import { safeNextPath, totpSchema } from "@/lib/auth/validation";
 import { t } from "@/lib/i18n";
 
 export function TotpForm() {
-  const router = useRouter();
   const next = safeNextPath(useSearchParams().get("next"));
   const form = useZodForm(totpSchema, async ({ code }) => {
     const { error } = await authClient.twoFactor.verifyTotp({ code });
     if (error) return { error: t(authErrorKey(error)) };
-    router.push(next);
-    router.refresh();
+    // Muat ulang penuh setelah sesi berganti, supaya cache router lama tidak dipakai.
+    window.location.assign(next);
   });
 
   return (

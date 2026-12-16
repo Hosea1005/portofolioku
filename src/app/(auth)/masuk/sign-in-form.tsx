@@ -23,8 +23,9 @@ export function SignInForm({ google }: { google: boolean }) {
       router.push(`/masuk/2fa?next=${encodeURIComponent(next)}`);
       return;
     }
-    router.push(next);
-    router.refresh();
+    // Muat ulang penuh: sesi baru, jangan pakai cache router dari sebelum login.
+    // Muat ulang penuh setelah sesi berganti, supaya cache router lama tidak dipakai.
+    window.location.assign(next);
   });
 
   return (

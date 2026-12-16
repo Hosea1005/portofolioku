@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
 import { useState } from "react";
 import { z } from "zod";
@@ -16,7 +15,6 @@ const passwordSchema = z.object({ password: z.string().min(1, { error: "auth.err
 
 /** Aktivasi TOTP untuk staf. Langkah 1: konfirmasi password. Langkah 2: pindai QR dan masukkan kode. */
 export function MfaForm() {
-  const router = useRouter();
   const [setup, setSetup] = useState<Setup | null>(null);
 
   const start = useZodForm(passwordSchema, async ({ password }) => {
@@ -32,8 +30,10 @@ export function MfaForm() {
   const verify = useZodForm(totpSchema, async ({ code }) => {
     const { error } = await authClient.twoFactor.verifyTotp({ code });
     if (error) return { error: t(authErrorKey(error)) };
-    router.replace("/admin");
-    router.refresh();
+    // Sesi baru dibuat setelah 2FA aktif. Muat ulang penuh supaya router tidak memakai
+    // hasil prefetch lama /admin yang masih mengarah ke /admin/2fa.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- sengaja muat ulang penuh setelah sesi berganti
+    window.location.assign("/admin");
   });
 
   if (!setup) {
