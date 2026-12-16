@@ -158,7 +158,7 @@ function licenseAudit(l: LicenseRow) {
   return { expiresAt: l.expiresAt.toISOString(), lockedRenewalPrice: l.lockedRenewalPrice, source: l.source, status: l.statusCache };
 }
 
-export type JobResult = { statusUpdated: number; fallbacks: number; subdomains: string[] };
+export type JobResult = { statusUpdated: number; fallbacks: number; subdomains: string[]; fallbackLicenseIds: string[] };
 
 /**
  * BR-14 dan BR-16: job terjadwal tiap 15 menit.
@@ -189,6 +189,7 @@ export async function runLicenseJob(now: Date): Promise<JobResult> {
   const free = await db.select({ id: templates.id, isFree: templates.isFree, isActive: templates.isActive, isDefaultFree: templates.isDefaultFree }).from(templates).where(eq(templates.isFree, true));
   const defaultFree = free.find((t) => t.isDefaultFree && t.isActive) ?? free.find((t) => t.isActive);
   let fallbacks = 0;
+  const fallbackLicenseIds: string[] = [];
   if (defaultFree) {
     const candidates = new Map(free.map((t) => [t.id, t]));
     const rows = await db
@@ -206,11 +207,12 @@ export async function runLicenseJob(now: Date): Promise<JobResult> {
         .where(and(eq(portfolios.id, p.id), eq(portfolios.appliedTemplateId, tpl.id)));
       touchedUsers.add(p.userId);
       fallbacks++;
+      if (lic) fallbackLicenseIds.push(lic.id);
     }
   }
 
   const subdomains = touchedUsers.size
     ? (await db.select({ s: portfolios.subdomain }).from(portfolios).where(inArray(portfolios.userId, [...touchedUsers]))).map((r) => r.s)
     : [];
-  return { statusUpdated: [...changes.values()].reduce((n, ids) => n + ids.length, 0), fallbacks, subdomains };
+  return { statusUpdated: [...changes.values()].reduce((n, ids) => n + ids.length, 0), fallbacks, subdomains, fallbackLicenseIds };
 }

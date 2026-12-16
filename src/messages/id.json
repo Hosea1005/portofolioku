@@ -263,7 +263,7 @@
         "cv": "Unggah CV dalam PDF",
         "publish": "Terbitkan portofolio"
       },
-      "statsLabel": "minggu ini",
+      "statsLabel": "7 hari terakhir",
       "views": "kali dilihat",
       "visitors": "pengunjung unik",
       "clicks": "klik kontak",
@@ -279,7 +279,26 @@
       "graceBanner": "Template {name} habis masa aktifnya. Perpanjang sebelum {date} supaya tampilannya tidak berubah.",
       "renewCta": "Perpanjang",
       "collectionActive": "{name} aktif sampai {date}",
-      "collectionLink": "Buka koleksi"
+      "collectionLink": "Buka koleksi",
+      "chartLabel": "kunjungan 30 hari",
+      "chartPeak": "tertinggi {n} sehari",
+      "month": "30 hari: {views} kunjungan, {visitors} pengunjung unik",
+      "sourcesLabel": "sumber pengunjung",
+      "sources": {
+        "whatsapp": "WhatsApp",
+        "linkedin": "LinkedIn",
+        "direct": "Langsung",
+        "other": "Lainnya"
+      },
+      "clicksLabel": "klik 30 hari",
+      "clickTargets": {
+        "email": "Email",
+        "whatsapp": "WhatsApp",
+        "cv": "Unduh CV",
+        "link": "Tautan lain"
+      },
+      "statsQuiet": "Belum ada kunjungan. Bagikan link-mu di WhatsApp atau LinkedIn.",
+      "statsNote": "Kunjunganmu sendiri saat login dan kunjungan bot tidak dihitung."
     }
   },
   "admin": {
@@ -313,6 +332,37 @@
     "receipt": {
       "subject": "Bukti bayar {invoice}",
       "body": "Halo {name},\n\nPembayaranmu sudah kami terima.\n\nNomor invoice: {invoice}\nTemplate: {template}\nDibayar: {total}\nAktif sampai: {expires}\n\nInvoice bisa diunduh di {url}\n\nTerima kasih sudah memakai Portofolioku."
+    },
+    "reminder": {
+      "h7": {
+        "subject": "Template {template} habis 7 hari lagi",
+        "body": "Halo {name},\n\nTemplate {template} di portofoliomu aktif sampai {date}.\n\nPerpanjang {price} untuk 1 bulan lagi:\n{url}\n\nLink ini berlaku 10 hari. Kamu tetap perlu masuk ke akunmu."
+      },
+      "h3": {
+        "subject": "Template {template} habis 3 hari lagi",
+        "body": "Halo {name},\n\nTemplate {template} aktif sampai {date}. Tinggal 3 hari.\n\nPerpanjang {price} untuk 1 bulan lagi:\n{url}\n\nLink ini berlaku 10 hari. Kamu tetap perlu masuk ke akunmu."
+      },
+      "h0": {
+        "subject": "Template {template} habis hari ini",
+        "body": "Halo {name},\n\nMasa aktif template {template} habis hari ini, {date}.\n\nTenang, tampilannya masih bertahan sampai {graceDate}.\n\nPerpanjang {price} untuk 1 bulan lagi:\n{url}\n\nLink ini berlaku 10 hari. Kamu tetap perlu masuk ke akunmu."
+      },
+      "g1": {
+        "subject": "Masa tenggang {template} sudah mulai",
+        "body": "Halo {name},\n\nTemplate {template} sudah habis masa aktifnya. Portofoliomu masih tampil seperti biasa sampai {graceDate}.\n\nSetelah itu, tampilannya pindah ke template gratis. Isi dan link tetap sama.\n\nPerpanjang {price} untuk 1 bulan lagi:\n{url}\n\nLink ini berlaku 10 hari. Kamu tetap perlu masuk ke akunmu."
+      },
+      "g4": {
+        "subject": "Tampilan {template} bertahan sampai {graceDate}",
+        "body": "Halo {name},\n\nMasa tenggang template {template} tinggal 3 hari, sampai {graceDate}.\n\nPerpanjang sebelum itu supaya tampilannya tidak berubah.\n\nPerpanjang {price} untuk 1 bulan lagi:\n{url}\n\nLink ini berlaku 10 hari. Kamu tetap perlu masuk ke akunmu."
+      },
+      "g7": {
+        "subject": "Hari terakhir tampilan {template}",
+        "body": "Halo {name},\n\nHari ini hari terakhir masa tenggang template {template}.\n\nBesok portofoliomu pindah ke template gratis. Isi dan link tetap sama.\n\nPerpanjang {price} untuk 1 bulan lagi:\n{url}\n\nLink ini berlaku 10 hari. Kamu tetap perlu masuk ke akunmu."
+      },
+      "fallback": {
+        "subject": "Portofoliomu sekarang memakai template gratis",
+        "body": "Halo {name},\n\nMasa tenggang template {template} sudah lewat. Portofoliomu sekarang memakai template gratis.\n\nIsi, link, dan pengunjungmu tetap aman.\n\nMau kembali ke {template}? Aktifkan lagi seharga {reactivatePrice}:\n{url}"
+      },
+      "footer": "Tidak ada perpanjangan otomatis. Kalau tidak diperpanjang, kamu tidak ditagih apa pun.\n\nPortofolioku"
     }
   },
   "template": {

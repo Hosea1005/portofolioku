@@ -11,6 +11,8 @@ import { displayUrlFor, publicUrlFor } from "@/lib/env";
 import { t } from "@/lib/i18n";
 import { effectiveStatus, formatJakartaDate, graceEndsAt } from "@/lib/licensing";
 import { listLicensesForUser } from "@/lib/payments/orders";
+import { portfolioStats } from "@/lib/analytics/record";
+import { ViewsChart } from "@/components/app/views-chart";
 import { portfolioProgress } from "@/lib/portfolio/progress";
 import { getOwnPortfolio } from "@/lib/portfolio/repo";
 import { FREE_ENTITLEMENTS } from "@/templates/catalog";
@@ -58,9 +60,11 @@ async function Dashboard() {
   const progress = portfolioProgress(portfolio.content, { emailVerified: user.emailVerified, published: portfolio.isPublished });
   const url = publicUrlFor(portfolio.subdomain);
   const display = displayUrlFor(portfolio.subdomain);
-  const share = encodeURIComponent(t("app.dashboard.shareText", { url }));
+  // ANL-01: aplikasi WhatsApp sering tidak mengirim referrer, jadi link bagikan diberi utm_source.
+  const share = encodeURIComponent(t("app.dashboard.shareText", { url: `${url}?utm_source=whatsapp` }));
   const next = progress.steps.filter((s) => !s.done);
   const now = new Date();
+  const stats = portfolio.isPublished ? await portfolioStats(portfolio.id, now) : null;
   const owned = (await listLicensesForUser(user.id)).map(({ l, name, slug }) => ({ name, slug, expiresAt: l.expiresAt, graceEnd: graceEndsAt(l), status: effectiveStatus(l, now) }));
   // Alur 4: banner masa tenggang untuk template yang sedang terpasang.
   const inGrace = owned.find((o) => o.status === "grace" && o.slug === portfolio.templateSlug);
@@ -96,7 +100,7 @@ async function Dashboard() {
             {portfolio.isPublished ? (
               <p className="mt-5 flex gap-4 text-sm">
                 <a href={`https://wa.me/?text=${share}`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{t("app.dashboard.shareWa")}</a>
-                <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{t("app.dashboard.shareLinkedin")}</a>
+                <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`${url}?utm_source=linkedin`)}`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{t("app.dashboard.shareLinkedin")}</a>
               </p>
             ) : null}
           </div>
@@ -174,15 +178,49 @@ async function Dashboard() {
         <div className="lg:col-span-7">
           <p className="font-mono text-xs text-abu">{t("app.dashboard.statsLabel")}</p>
           <dl className="mt-6 grid grid-cols-3 gap-6 border-t border-tinta pt-6">
-            {(["views", "visitors", "clicks"] as const).map((k) => (
+            {(
+              [
+                ["views", stats?.views7],
+                ["visitors", stats?.visitors7],
+                ["clicks", stats?.contactClicks7],
+              ] as const
+            ).map(([k, value]) => (
               <div key={k}>
                 <dt className="sr-only">{t(`app.dashboard.${k}`)}</dt>
-                <dd className="font-serif text-[44px] leading-none md:text-[64px]">{portfolio.isPublished ? <CountUp value={0} /> : "–"}</dd>
+                <dd className="font-serif text-[44px] leading-none md:text-[64px]">{stats ? <CountUp value={value ?? 0} /> : "–"}</dd>
                 <dd className="mt-2 text-sm text-abu">{t(`app.dashboard.${k}`)}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-6 max-w-[48ch] text-sm text-abu">{t("app.dashboard.statsEmpty")}</p>
+          {stats ? (
+            <>
+              <div className="mt-12">
+                <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="font-mono text-xs text-abu">{t("app.dashboard.chartLabel")}</p>
+                  <p className="font-mono text-xs text-abu">{t("app.dashboard.month", { views: String(stats.views30), visitors: String(stats.visitors30) })}</p>
+                </div>
+                <ViewsChart
+                  data={stats.daily.map((d) => ({ ...d, label: formatDayLabel(d.day) }))}
+                  label={t("app.dashboard.chartLabel")}
+                  peakLabel={t("app.dashboard.chartPeak", { n: String(Math.max(0, ...stats.daily.map((d) => d.views))) })}
+                />
+              </div>
+              {stats.views30 === 0 ? <p className="mt-6 max-w-[48ch] text-sm text-abu">{t("app.dashboard.statsQuiet")}</p> : null}
+              <div className="mt-12 grid gap-10 sm:grid-cols-2">
+                <Breakdown
+                  label={t("app.dashboard.sourcesLabel")}
+                  rows={(["whatsapp", "linkedin", "direct", "other"] as const).map((k) => ({ key: k, name: t(`app.dashboard.sources.${k}`), value: stats.sources30[k] }))}
+                />
+                <Breakdown
+                  label={t("app.dashboard.clicksLabel")}
+                  rows={(["email", "whatsapp", "cv", "link"] as const).map((k) => ({ key: k, name: t(`app.dashboard.clickTargets.${k}`), value: stats.clicks30[k] }))}
+                />
+              </div>
+              <p className="mt-8 max-w-[48ch] text-sm text-abu">{t("app.dashboard.statsNote")}</p>
+            </>
+          ) : (
+            <p className="mt-6 max-w-[48ch] text-sm text-abu">{t("app.dashboard.statsEmpty")}</p>
+          )}
         </div>
         <div className="lg:col-span-4 lg:col-start-9">
           <p className="font-mono text-xs text-abu">{t("app.dashboard.collectionLabel")}</p>
@@ -209,5 +247,35 @@ async function Dashboard() {
         </div>
       </section>
     </main>
+  );
+}
+
+const MONTHS = ["jan", "feb", "mar", "apr", "mei", "jun", "jul", "agu", "sep", "okt", "nov", "des"];
+
+function formatDayLabel(day: string) {
+  const [, m, d] = day.split("-").map(Number);
+  return `${d} ${MONTHS[m - 1]}`;
+}
+
+/** Daftar angka dengan garis proporsional, bukan diagram lingkaran. */
+function Breakdown({ label, rows }: { label: string; rows: { key: string; name: string; value: number }[] }) {
+  const total = rows.reduce((n, r) => n + r.value, 0);
+  return (
+    <div>
+      <p className="font-mono text-xs text-abu">{label}</p>
+      <ul className="mt-4 divide-y divide-garis border-t border-tinta">
+        {rows.map((r) => (
+          <li key={r.key} className="py-3">
+            <div className="flex items-baseline justify-between gap-4 text-[15px]">
+              <span>{r.name}</span>
+              <span className="font-mono text-xs tabular-nums">{r.value}</span>
+            </div>
+            <div aria-hidden className="mt-2 h-px bg-garis">
+              <div className="h-px bg-tinta" style={{ width: total ? `${(r.value / total) * 100}%` : "0%" }} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

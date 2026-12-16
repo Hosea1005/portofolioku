@@ -217,3 +217,56 @@ export function canApplyTemplate(template: { isFree: boolean }, license: License
 export function fallbackPatch(fromTemplateId: string, toTemplateId: string) {
   return { appliedTemplateId: toTemplateId, isFallbackApplied: true, fallbackFromTemplateId: fromTemplateId } as const;
 }
+
+// ------------------------------------------------------------------ pengingat (NTF-01)
+
+export type ReminderKind = "h7" | "h3" | "h0" | "g1" | "g4" | "g7";
+
+/** NTF-01: hari relatif terhadap tanggal habis (WIB). Negatif = sebelum habis, positif = hari masa tenggang. */
+export const REMINDER_OFFSETS: readonly (readonly [ReminderKind, number])[] = [
+  ["h7", -7],
+  ["h3", -3],
+  ["h0", 0],
+  ["g1", 1],
+  ["g4", 4],
+  ["g7", 7],
+];
+
+/** Jam kirim pengingat: 09.00 WIB. */
+export const REMINDER_HOUR_WIB = 9;
+
+/** Pengingat yang terlambat lebih dari ini tidak dikirim lagi (mis. server mati seharian). */
+export const REMINDER_WINDOW_MS = DAY_MS;
+
+/** NTF-01: jadwal semua pengingat untuk masa aktif lisensi saat ini, pukul 09.00 WIB. */
+export function reminderSchedule(license: Pick<LicenseLike, "expiresAt">): { kind: ReminderKind; at: Date }[] {
+  const { year, month, day } = jakartaDateParts(license.expiresAt);
+  return REMINDER_OFFSETS.map(([kind, offset]) => ({
+    kind,
+    at: new Date(Date.UTC(year, month, day + offset, REMINDER_HOUR_WIB) - WIB_OFFSET_MS),
+  }));
+}
+
+/**
+ * NTF-01: pengingat yang jatuh tempo sekarang dan belum terkirim.
+ * Jadwal dihitung dari expires_at terbaru, jadi setelah perpanjangan pengingat lama otomatis tidak berlaku.
+ * Lisensi yang dicabut tidak mendapat pengingat. Pengingat sebelum lisensi dimulai dilewati.
+ */
+export function dueReminders(license: LicenseLike, now: Date, alreadySent: ReadonlySet<ReminderKind>): { kind: ReminderKind; at: Date }[] {
+  if (license.revokedAt) return [];
+  const t = now.getTime();
+  return reminderSchedule(license).filter(
+    (r) =>
+      !alreadySent.has(r.kind) &&
+      r.at.getTime() <= t &&
+      t < r.at.getTime() + REMINDER_WINDOW_MS &&
+      r.at.getTime() >= license.startsAt.getTime(),
+  );
+}
+
+/** NTF-03: link bayar di pengingat berlaku 10 hari. */
+export const RENEW_LINK_DAYS = 10;
+
+export function renewLinkExpiresAt(now: Date): Date {
+  return new Date(now.getTime() + RENEW_LINK_DAYS * DAY_MS);
+}

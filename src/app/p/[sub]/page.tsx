@@ -57,8 +57,12 @@ export default async function PublicPortfolioPage({ params }: PageProps<"/p/[sub
   const { Component } = getTemplateOrDefault(data.templateSlug);
   const base = publicUrlFor(sub);
 
+  // ANL-01: beacon kecil tanpa cookie. Dikirim ke domain utama supaya sesi pemilik terbaca (ANL-02).
+  const beacon = `(function(){var u=${JSON.stringify(`${siteUrl()}/api/a`)},s=${JSON.stringify(sub)};function b(d){d.s=s;try{navigator.sendBeacon(u,JSON.stringify(d))}catch(e){}}b({k:"v",r:document.referrer,q:location.search});document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(a)b({k:"c",h:a.href})},true)})();`;
+
   return (
-    <Component
+    <>
+      <Component
       content={data.content}
       theme={data.theme}
       entitlements={data.entitlements}
@@ -67,6 +71,8 @@ export default async function PublicPortfolioPage({ params }: PageProps<"/p/[sub
       cvUrl={data.content.contact.cv_asset_id ? `${base}/cv` : null}
       // PUB-05: label platform tertaut ke landing dengan parameter referral.
       badgeHref={`${siteUrl()}/?ref=${encodeURIComponent(sub)}`}
-    />
+      />
+      <script dangerouslySetInnerHTML={{ __html: beacon }} />
+    </>
   );
 }

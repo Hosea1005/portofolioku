@@ -32,7 +32,7 @@ async function Published() {
 
   const url = publicUrlFor(portfolio.subdomain);
   const display = displayUrlFor(portfolio.subdomain);
-  const share = encodeURIComponent(t("published.shareText", { url }));
+  const share = encodeURIComponent(t("published.shareText", { url: `${url}?utm_source=whatsapp` }));
 
   return (
     <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col justify-center px-5 pb-24 pt-10 md:px-10">
@@ -53,7 +53,7 @@ async function Published() {
           {t("published.shareWa")}
         </a>
         <a
-          href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
+          href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`${url}?utm_source=linkedin`)}`}
           target="_blank"
           rel="noopener"
           className="text-[15px] underline-offset-4 hover:underline"

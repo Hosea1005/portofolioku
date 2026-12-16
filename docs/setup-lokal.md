@@ -83,3 +83,17 @@ Job memperbarui status lisensi dan memasang template fallback untuk lisensi yang
 Status bayar hanya berubah lewat webhook yang signature-nya valid dan sudah dikonfirmasi Get Status API, atau lewat rekonsiliasi. Halaman redirect setelah bayar hanya membaca status. Metode bayar default: QRIS, GoPay, ShopeePay, dan VA. VA mati otomatis untuk total di bawah Rp50.000 (setting `payments.vaMinAmount`).
 
 Halaman toko `/template` dirender saat build dan disegarkan tiap jam, jadi `npm run build` membaca database yang ada di `DATABASE_URL`.
+
+### Pengingat masa aktif (NTF-01)
+
+Pasang job pengingat tiap jam. Pengingat dikirim saat jatuh tempo pukul 09.00 WIB (H-7, H-3, H-0, lalu hari ke-1, ke-4, ke-7 masa tenggang), dan tiap jenis hanya sekali per masa aktif:
+
+```
+5 * * * * curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://portofolioku.id/api/cron/pengingat
+```
+
+Link bayar di email berlaku 10 hari dan ditandatangani dengan `BETTER_AUTH_SECRET`. Email pemberitahuan fallback dikirim oleh job lisensi. Pengingat WhatsApp belum dikirim karena penyedianya masih pertanyaan terbuka di PRD.
+
+### Analitik pengunjung (ANL)
+
+Halaman publik mengirim beacon kecil ke `/api/a` di domain utama. Tidak ada cookie. Pengunjung unik dihitung dari hash IP + user agent + tanggal yang digarami `BETTER_AUTH_SECRET`, jadi IP mentah tidak pernah disimpan. Di belakang Nginx/Caddy, teruskan header `X-Forwarded-For`.
