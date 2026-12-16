@@ -21,6 +21,7 @@ import {
   type Change,
   type Issues,
 } from "./sections";
+import { PublishButton } from "./publish";
 import { readLocalDraft, useAutosave, type SaveState } from "./use-autosave";
 
 type Props = {
@@ -32,7 +33,9 @@ type Props = {
   initialTheme: TemplateTheme;
   templates: TemplateOption[];
   entitlements: Entitlements;
-  publishSlot?: React.ReactNode;
+  emailVerified: boolean;
+  /** ISO waktu versi terbit terakhir, null kalau belum pernah terbit. */
+  publishedAt: string | null;
   initialSection?: SectionKey;
 };
 
@@ -104,8 +107,14 @@ export function Editor(props: Props) {
   }, [storageKey, serverSavedAt]);
 
   const save = useCallback((c: PortfolioContent) => saveDraftAction(c), []);
-  const { state } = useAutosave({ storageKey, value: content, isValid, save, initialSavedAt: serverSavedAt });
+  const { state, flush, hasUnsaved } = useAutosave({ storageKey, value: content, isValid, save, initialSavedAt: serverSavedAt });
   const issues = useMemo(() => issuesOf(content), [content]);
+
+  // Ada perubahan belum terbit kalau draf tersimpan lebih baru dari versi terbit, atau sedang diketik.
+  const [publishedAt, setPublishedAt] = useState(props.publishedAt);
+  const [themeChanged, setThemeChanged] = useState(false);
+  const lastSavedAt = state.kind === "saved" ? state.at.getTime() : Number.POSITIVE_INFINITY;
+  const publishPending = publishedAt === null || themeChanged || lastSavedAt > new Date(publishedAt).getTime() + 1000;
   const change: Change = useCallback((fn) => setContent((c) => fn(c)), []);
 
   // Tampilan
@@ -127,6 +136,7 @@ export function Editor(props: Props) {
       setThemeError(t(result.reason === "auth" ? "editor.errors.auth" : "editor.errors.themeFailed"));
       return null;
     }
+    setThemeChanged(true);
     return result.theme;
   }, []);
 
@@ -210,7 +220,19 @@ export function Editor(props: Props) {
         <a href={props.publicUrl} target="_blank" rel="noopener" className="ml-auto hidden font-mono text-xs underline-offset-4 hover:underline md:inline">
           {props.publicUrl.replace(/^https?:\/\//, "")}
         </a>
-        <div className="ml-auto md:ml-0">{props.publishSlot}</div>
+        <div className="ml-auto md:ml-0">
+          <PublishButton
+            emailVerified={props.emailVerified}
+            isPublished={publishedAt !== null}
+            pending={publishPending}
+            flush={flush}
+            hasUnsaved={hasUnsaved}
+            onPublished={() => {
+              setPublishedAt(new Date().toISOString());
+              setThemeChanged(false);
+            }}
+          />
+        </div>
       </header>
       <p role="status" className="border-b border-garis px-4 py-2 font-mono text-xs text-abu sm:hidden">{statusText(state)}</p>
 

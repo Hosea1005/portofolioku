@@ -229,7 +229,8 @@
       "dashboard": "Dasbor",
       "editor": "Editor",
       "templates": "Template",
-      "label": "Navigasi akun"
+      "label": "Navigasi akun",
+      "settings": "Pengaturan"
     },
     "greetingShort": "Halo, {name}.",
     "statusDraft": "draf · belum terbit",
@@ -599,6 +600,61 @@
     "errors": {
       "exists": "Kamu sudah punya portofolio. Kami arahkan ke editor.",
       "failed": "Portofolio belum bisa dibuat. Coba lagi sebentar lagi."
+    }
+  },
+  "publish": {
+    "first": "Terbitkan",
+    "again": "Terbitkan perubahan",
+    "busy": "Menerbitkan…",
+    "upToDate": "Sudah terbit",
+    "pending": "ada perubahan belum terbit",
+    "unverifiedTitle": "Verifikasi email dulu",
+    "unverified": "Kami sudah kirim link verifikasi ke emailmu. Buka link itu, lalu tekan Terbitkan lagi.",
+    "invalid": "Ada isian yang belum benar. Periksa bagian bertitik hitam, lalu coba lagi.",
+    "notSaved": "Perubahan terakhir belum tersimpan. Periksa koneksimu, lalu coba lagi.",
+    "failed": "Portofolio belum bisa diterbitkan. Coba lagi sebentar lagi.",
+    "close": "Tutup",
+    "updated": "Perubahan sudah terbit. Halaman publik memakai versi baru."
+  },
+  "published": {
+    "title": "Portofolio terbit",
+    "label": "sudah terbit",
+    "heading": "Portofoliomu sudah online.",
+    "lead": "Kirim link ini ke rekruter, taruh di CV, atau pasang di bio LinkedIn.",
+    "open": "Buka portofolio",
+    "copy": "Salin link",
+    "copied": "Tersalin",
+    "shareWa": "Bagikan ke WhatsApp",
+    "shareLinkedin": "Bagikan ke LinkedIn",
+    "shareText": "Ini portofolio saya: {url}",
+    "back": "Kembali ke dasbor",
+    "notYet": "Portofoliomu belum terbit. Buka editor, lalu tekan Terbitkan."
+  },
+  "settings": {
+    "title": "Pengaturan",
+    "label": "pengaturan",
+    "heading": "Pengaturan",
+    "address": {
+      "title": "Alamat portofolio",
+      "current": "Alamat sekarang",
+      "new": "Alamat baru",
+      "hint": "Bisa diganti 1 kali per 30 hari. Alamat lama dialihkan ke alamat baru selama 90 hari.",
+      "save": "Ganti alamat",
+      "busy": "Menyimpan…",
+      "saved": "Alamat sudah diganti. Link lama tetap mengarah ke sini selama 90 hari.",
+      "tooSoon": "Alamat baru bisa diganti lagi mulai {date}.",
+      "same": "Itu alamatmu sekarang.",
+      "failed": "Alamat belum bisa diganti. Coba lagi sebentar lagi."
+    }
+  },
+  "public": {
+    "titleSuffix": "Portofolio",
+    "descriptionFallback": "Portofolio {name} di Portofolioku.",
+    "ogLabel": "portofolioku.id",
+    "gone": {
+      "title": "Portofolio ini sudah tidak tersedia.",
+      "body": "Pemiliknya sudah menghapus portofolio ini. Kalau kamu butuh, hubungi orangnya langsung.",
+      "cta": "Buat portofolio gratis"
     }
   }
 }

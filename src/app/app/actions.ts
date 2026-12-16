@@ -1,9 +1,20 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth/dal";
-import { applyTemplate, checkSubdomain, createPortfolio, getOwnPortfolio, saveDraft, type SubdomainCheck } from "@/lib/portfolio/repo";
+import { publicTag } from "@/lib/portfolio/public";
+import {
+  applyTemplate,
+  changeSubdomain,
+  checkSubdomain,
+  createPortfolio,
+  getOwnPortfolio,
+  publishPortfolio,
+  saveDraft,
+  type SubdomainCheck,
+} from "@/lib/portfolio/repo";
 import { PROFESSIONS, SCHEMA_VERSION, portfolioContentSchema } from "@/lib/portfolio/schema";
 import { normalizeSubdomainInput } from "@/lib/portfolio/subdomain";
 
@@ -84,4 +95,32 @@ export async function applyTemplateAction(slug: string, theme: { accentKey?: str
     fontPairKey: typeof theme?.fontPairKey === "string" ? theme.fontPairKey : undefined,
     colorMode: theme?.colorMode === "dark" ? "dark" : "light",
   });
+}
+
+export type PublishActionResult = { ok: true; first: boolean } | { ok: false; reason: "auth" | "unverified" | "missing" | "invalid" | "template" };
+
+/** Alur 1: "Terbitkan" wajib email terverifikasi, diperiksa dari sesi di server. */
+export async function publishAction(): Promise<PublishActionResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, reason: "auth" };
+  if (!user.emailVerified) return { ok: false, reason: "unverified" };
+  const result = await publishPortfolio(user.id, new Date());
+  if (!result.ok) return result;
+  // PUB-04: halaman publik langsung memakai versi baru.
+  updateTag(publicTag(result.subdomain));
+  return { ok: true, first: result.first };
+}
+
+export type ChangeSubdomainActionResult = { ok: true; subdomain: string } | { ok: false; reason: string; nextAllowedAt?: string };
+
+/** PUB-01: ganti subdomain dari halaman Pengaturan. */
+export async function changeSubdomainAction(value: string): Promise<ChangeSubdomainActionResult> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, reason: "auth" };
+  const next = normalizeSubdomainInput(String(value).slice(0, 64));
+  const result = await changeSubdomain(user.id, next, new Date());
+  if (!result.ok) return { ok: false, reason: result.reason, nextAllowedAt: result.nextAllowedAt?.toISOString() };
+  updateTag(publicTag(result.from));
+  updateTag(publicTag(result.to));
+  return { ok: true, subdomain: result.to };
 }

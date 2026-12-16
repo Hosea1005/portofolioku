@@ -9,7 +9,6 @@ import { templateOptions } from "@/lib/portfolio/editor-data";
 import { getOwnPortfolio } from "@/lib/portfolio/repo";
 import { SECTION_KEYS } from "@/lib/portfolio/schema";
 import { FREE_ENTITLEMENTS } from "@/templates/catalog";
-import { PublishButton } from "./publish-button";
 
 export const metadata: Metadata = { title: `${t("editor.title")} · ${t("common.brand")}`, robots: { index: false } };
 
@@ -41,7 +40,8 @@ async function EditorLoader({ searchParams }: { searchParams: PageProps<"/app/ed
       // Hak template berbayar dihitung dari lisensi di tahap lisensi; sekarang semua template gratis.
       entitlements={FREE_ENTITLEMENTS}
       initialSection={initialSection}
-      publishSlot={<PublishButton emailVerified={user.emailVerified} />}
+      emailVerified={user.emailVerified}
+      publishedAt={portfolio.publishedAt?.toISOString() ?? null}
     />
   );
 }

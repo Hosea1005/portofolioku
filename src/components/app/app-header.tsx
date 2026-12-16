@@ -11,6 +11,7 @@ export function AppHeader() {
         <Link href="/app" className="hover:underline">{t("app.nav.dashboard")}</Link>
         <Link href="/app/editor" className="hover:underline">{t("app.nav.editor")}</Link>
         <Link href="/#template" className="hidden hover:underline sm:inline">{t("app.nav.templates")}</Link>
+        <Link href="/app/pengaturan" className="hover:underline">{t("app.nav.settings")}</Link>
       </nav>
       <form action={signOut} className="ml-auto">
         <button type="submit" className="text-[15px] text-abu underline-offset-4 hover:text-latar hover:underline">

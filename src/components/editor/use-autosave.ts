@@ -125,7 +125,10 @@ export function useAutosave<T>({
     };
   }, [flush]);
 
-  return { state, flush };
+  /** Masih ada perubahan yang belum sampai server. */
+  const hasUnsaved = useCallback(() => dirty.current, []);
+
+  return { state, flush, hasUnsaved };
 }
 
 /** Draf cadangan di perangkat yang lebih baru dari versi server, kalau ada. */

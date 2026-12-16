@@ -5,7 +5,7 @@ import { assets, portfolioThemeSettings, portfolios, portfolioVersions, settings
 import { DEFAULT_FREE_SLUG, getMeta, resolveTheme } from "@/templates/catalog";
 import type { TemplateTheme } from "@/templates/types";
 import { emptyContent, parseContent, type PortfolioContent } from "./schema";
-import { subdomainProblem, type SubdomainProblem } from "./subdomain";
+import { nextSubdomainChangeAt, SUBDOMAIN_REDIRECT_DAYS, subdomainProblem, type SubdomainProblem } from "./subdomain";
 
 /**
  * Akses data portofolio. Setiap fungsi menerima userId dari sesi server
@@ -22,15 +22,18 @@ export type OwnPortfolio = {
   theme: TemplateTheme;
   isPublished: boolean;
   firstPublishedAt: Date | null;
+  /** Waktu versi terbit terakhir; draf yang lebih baru berarti ada perubahan belum terbit. */
+  publishedAt: Date | null;
   updatedAt: Date;
 };
 
 export async function getOwnPortfolio(userId: string): Promise<OwnPortfolio | null> {
   const db = getDb();
   const [row] = await db
-    .select({ p: portfolios, slug: templates.slug })
+    .select({ p: portfolios, slug: templates.slug, publishedAt: portfolioVersions.publishedAt })
     .from(portfolios)
     .leftJoin(templates, eq(templates.id, portfolios.appliedTemplateId))
+    .leftJoin(portfolioVersions, eq(portfolioVersions.id, portfolios.publishedVersionId))
     .where(and(eq(portfolios.userId, userId), eq(portfolios.status, "active")))
     .limit(1);
   if (!row) return null;
@@ -59,6 +62,7 @@ export async function getOwnPortfolio(userId: string): Promise<OwnPortfolio | nu
     }),
     isPublished: row.p.publishedVersionId !== null,
     firstPublishedAt: row.p.firstPublishedAt,
+    publishedAt: row.publishedAt ?? null,
     updatedAt: row.p.updatedAt,
   };
 }
@@ -190,4 +194,104 @@ export async function isAssetPublished(assetId: string): Promise<boolean> {
     .where(and(eq(portfolios.status, "active"), sql`${portfolioVersions.content}::text like ${"%" + assetId + "%"}`))
     .limit(1);
   return Boolean(row);
+}
+
+// ------------------------------------------------------------------ terbit
+
+export type PublishResult =
+  | { ok: true; subdomain: string; first: boolean }
+  | { ok: false; reason: "missing" | "invalid" | "template" };
+
+/**
+ * Terbitkan draf sebagai versi baru (snapshot yang tidak pernah diubah).
+ * Pemeriksaan email terverifikasi dilakukan di Server Action, dari sesi.
+ */
+export async function publishPortfolio(userId: string, now: Date): Promise<PublishResult> {
+  return getDb().transaction(async (tx) => {
+    const [p] = await tx
+      .select()
+      .from(portfolios)
+      .where(and(eq(portfolios.userId, userId), eq(portfolios.status, "active")))
+      .for("update")
+      .limit(1);
+    if (!p) return { ok: false, reason: "missing" };
+
+    const parsed = parseContent(p.draftContent);
+    if (!parsed.success) return { ok: false, reason: "invalid" };
+
+    const [tpl] = p.appliedTemplateId
+      ? await tx.select().from(templates).where(eq(templates.id, p.appliedTemplateId)).limit(1)
+      : await tx.select().from(templates).where(eq(templates.slug, DEFAULT_FREE_SLUG)).limit(1);
+    const meta = tpl ? getMeta(tpl.slug) : undefined;
+    if (!tpl || !meta) return { ok: false, reason: "template" };
+
+    const [themeRow] = await tx
+      .select()
+      .from(portfolioThemeSettings)
+      .where(and(eq(portfolioThemeSettings.portfolioId, p.id), eq(portfolioThemeSettings.templateId, tpl.id)))
+      .limit(1);
+    const theme = resolveTheme(meta, {
+      accentKey: themeRow?.accentKey ?? undefined,
+      fontPairKey: themeRow?.fontPairKey ?? undefined,
+      colorMode: (themeRow?.colorMode as TemplateTheme["colorMode"]) ?? undefined,
+    });
+
+    const [version] = await tx
+      .insert(portfolioVersions)
+      .values({ portfolioId: p.id, content: parsed.data, templateId: tpl.id, themeSnapshot: theme, publishedAt: now })
+      .returning({ id: portfolioVersions.id });
+    await tx
+      .update(portfolios)
+      .set({ publishedVersionId: version.id, firstPublishedAt: p.firstPublishedAt ?? now })
+      .where(eq(portfolios.id, p.id));
+    return { ok: true, subdomain: p.subdomain, first: p.firstPublishedAt === null };
+  });
+}
+
+export type ChangeSubdomainResult =
+  | { ok: true; from: string; to: string }
+  | { ok: false; reason: SubdomainProblem | "taken" | "missing" | "same" | "tooSoon"; nextAllowedAt?: Date };
+
+/**
+ * PUB-01: ganti subdomain maksimal 1 kali per 30 hari.
+ * Subdomain lama dialihkan 301 selama 90 hari dan tidak bisa diklaim orang lain.
+ */
+export async function changeSubdomain(userId: string, next: string, now: Date): Promise<ChangeSubdomainResult> {
+  const db = getDb();
+  const [p] = await db
+    .select()
+    .from(portfolios)
+    .where(and(eq(portfolios.userId, userId), eq(portfolios.status, "active")))
+    .limit(1);
+  if (!p) return { ok: false, reason: "missing" };
+  if (p.subdomain === next) return { ok: false, reason: "same" };
+  const nextAllowedAt = nextSubdomainChangeAt(p.subdomainChangedAt, now);
+  if (nextAllowedAt) return { ok: false, reason: "tooSoon", nextAllowedAt };
+  const check = await checkSubdomain(next, p.id);
+  if (!check.ok) return { ok: false, reason: check.reason };
+
+  try {
+    await db.transaction(async (tx) => {
+      // Kembali ke subdomain lama milik sendiri: pengalihannya tidak dibutuhkan lagi.
+      await tx.delete(subdomainRedirects).where(eq(subdomainRedirects.oldSubdomain, next));
+      await tx
+        .insert(subdomainRedirects)
+        .values({ oldSubdomain: p.subdomain, portfolioId: p.id, expiresAt: addDays(now, SUBDOMAIN_REDIRECT_DAYS) })
+        .onConflictDoUpdate({
+          target: subdomainRedirects.oldSubdomain,
+          set: { portfolioId: p.id, expiresAt: addDays(now, SUBDOMAIN_REDIRECT_DAYS) },
+        });
+      await tx.update(portfolios).set({ subdomain: next, subdomainChangedAt: now }).where(eq(portfolios.id, p.id));
+    });
+  } catch (error) {
+    if (String((error as { message?: string }).message ?? error).includes("portfolios_subdomain_unique")) {
+      return { ok: false, reason: "taken" };
+    }
+    throw error;
+  }
+  return { ok: true, from: p.subdomain, to: next };
+}
+
+function addDays(date: Date, days: number) {
+  return new Date(date.getTime() + days * 86_400_000);
 }

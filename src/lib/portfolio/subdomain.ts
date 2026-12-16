@@ -63,3 +63,9 @@ export function canChangeSubdomain(lastChangedAt: Date | null, now: Date): boole
   if (!lastChangedAt) return true;
   return now.getTime() - lastChangedAt.getTime() >= SUBDOMAIN_CHANGE_DAYS * 86_400_000;
 }
+
+/** Kapan subdomain boleh diganti lagi; null kalau sudah boleh sekarang. */
+export function nextSubdomainChangeAt(lastChangedAt: Date | null, now: Date): Date | null {
+  if (canChangeSubdomain(lastChangedAt, now) || !lastChangedAt) return null;
+  return new Date(lastChangedAt.getTime() + SUBDOMAIN_CHANGE_DAYS * 86_400_000);
+}
