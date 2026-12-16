@@ -45,3 +45,6 @@ next-env.d.ts
 
 # file pengguna (foto, CV): jangan pernah di-commit
 /storage/
+
+# kredensial admin lokal
+admin-lokal.txt
