@@ -4,6 +4,86 @@
     "heroItalic": "dibaca",
     "heroAfter": "rekruter. Jadi dalam 15 menit.",
     "cta": "Buat portofolio gratis",
-    "status": "Sedang dibangun"
+    "status": "Sedang dibangun",
+    "signIn": "Masuk"
+  },
+  "common": {
+    "brand": "Portofolioku",
+    "signOut": "Keluar",
+    "loading": "Memuat…"
+  },
+  "auth": {
+    "fields": {
+      "name": "Nama",
+      "email": "Email",
+      "password": "Password",
+      "newPassword": "Password baru",
+      "passwordHint": "Minimal 8 karakter."
+    },
+    "google": "Lanjut dengan Google",
+    "or": "atau",
+    "signUp": {
+      "title": "Buat akun",
+      "lead": "Isi data sekali. Ganti tampilan kapan saja.",
+      "submit": "Buat akun",
+      "haveAccount": "Sudah punya akun?",
+      "signInLink": "Masuk",
+      "checkEmailTitle": "Cek emailmu",
+      "checkEmail": "Kami kirim link verifikasi ke {email}. Link berlaku 24 jam dan hanya bisa dipakai sekali."
+    },
+    "signIn": {
+      "title": "Masuk",
+      "submit": "Masuk",
+      "noAccount": "Belum punya akun?",
+      "signUpLink": "Buat akun",
+      "forgot": "Lupa password?"
+    },
+    "forgot": {
+      "title": "Atur ulang password",
+      "lead": "Masukkan email akunmu. Kami kirim link untuk membuat password baru.",
+      "submit": "Kirim link",
+      "sent": "Kalau email itu terdaftar, link atur ulang sudah dikirim. Link berlaku 1 jam.",
+      "back": "Kembali ke halaman masuk"
+    },
+    "reset": {
+      "title": "Buat password baru",
+      "lead": "Setelah disimpan, kamu keluar dari semua perangkat lain.",
+      "submit": "Simpan password"
+    },
+    "errors": {
+      "emailInvalid": "Format email belum benar. Contoh: raka@gmail.com",
+      "passwordTooShort": "Password minimal 8 karakter.",
+      "passwordRequired": "Isi password dulu.",
+      "nameRequired": "Isi namamu dulu.",
+      "emailTaken": "Email ini sudah terdaftar. Masuk saja?",
+      "invalidCredentials": "Email atau password salah. Coba lagi, atau atur ulang password.",
+      "emailNotConfirmed": "Emailmu belum diverifikasi. Buka link yang kami kirim ke emailmu.",
+      "rateLimited": "Terlalu banyak percobaan. Tunggu 1 menit, lalu coba lagi.",
+      "samePassword": "Password baru harus berbeda dari yang lama.",
+      "linkInvalid": "Link ini sudah kedaluwarsa atau sudah dipakai. Minta link baru dari halaman masuk.",
+      "sessionMissing": "Sesimu sudah berakhir. Minta link atur ulang yang baru.",
+      "server": "Server kami sedang bermasalah. Coba lagi beberapa menit lagi."
+    }
+  },
+  "app": {
+    "title": "Dashboard",
+    "greeting": "Halo, {name}.",
+    "unverified": "Emailmu belum diverifikasi. Kamu bisa menyiapkan portofolio, tapi baru bisa menerbitkan setelah verifikasi.",
+    "next": "Editor portofolio dibangun di tahap berikutnya."
+  },
+  "admin": {
+    "title": "Panel admin",
+    "role": "peran: {role}",
+    "empty": "Modul admin (template, harga, kupon, pengguna, order, lisensi, moderasi, laporan) dibangun di tahap berikutnya.",
+    "mfa": {
+      "title": "Verifikasi dua langkah",
+      "enrollLead": "Panel admin wajib memakai aplikasi autentikator. Pindai kode QR ini dengan Google Authenticator, 1Password, atau aplikasi sejenis.",
+      "secretLabel": "Kalau tidak bisa memindai, masukkan kode ini secara manual:",
+      "verifyLead": "Masukkan 6 digit kode dari aplikasi autentikatormu.",
+      "codeLabel": "Kode 6 digit",
+      "submit": "Verifikasi",
+      "wrongCode": "Kodenya salah atau sudah lewat. Tunggu kode berikutnya, lalu coba lagi.",
+      "failed": "Verifikasi belum bisa dimulai. Muat ulang halaman ini."
+    }
   }
 }

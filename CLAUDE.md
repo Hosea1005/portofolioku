@@ -44,8 +44,15 @@ Sebelum menyatakan sebuah tugas selesai: `npm test`, `npm run typecheck`, dan `n
 ## Struktur
 
 ```
-src/app/              rute App Router (landing, app, admin, api)
-src/db/               skema dan koneksi Drizzle (server saja)
+src/proxy.ts          refresh sesi, /app untuk yang login, 404 asli untuk /admin non-staf
+src/app/(auth)/       daftar, masuk, lupa-password, atur-password + server actions
+src/app/auth/         route handler callback OAuth dan konfirmasi link email
+src/app/app/          area pengguna yang login
+src/app/admin/        panel admin (+ /admin/2fa)
+src/app/api/admin/    API admin, setiap handler memanggil authorizeAdminApi()
+src/db/               skema dan koneksi Drizzle (server saja), getDb()
+drizzle/              migrasi SQL hasil db:generate, di-commit
+src/lib/auth/         DAL sesi, peran, gerbang admin, validasi form, sinkron profil
 src/lib/licensing.ts  SEMUA logika tanggal lisensi (BR-09 s.d. BR-23)
 src/lib/copy/         daftar frasa terlarang + pendeteksinya
 src/lib/i18n.ts       akses teks antarmuka
@@ -73,6 +80,14 @@ src/templates/<slug>/ satu folder per template portofolio
 9. **Akun non-admin yang membuka `/admin` atau API admin mendapat 404**, bukan 403. Periksa peran di setiap endpoint admin, bukan hanya di UI.
 10. **Konten pengguna disanitasi.** Tidak ada HTML atau script dari pengguna di halaman publik. EXIF gambar dibuang.
 11. **Semua teks antarmuka lewat `src/messages/id.json` dan `t()`.** Jangan menulis teks langsung di JSX.
+
+### Auth dan sesi
+
+- Login, verifikasi, reset password, dan TOTP dikelola Supabase Auth. Tabel `users` hanya profil + peran, `id` = `auth.users.id`. Setup ada di `docs/setup-supabase.md`.
+- Ambil pengguna lewat `getCurrentUser()` / `requireUser()` / `requireStaff()` di `src/lib/auth/dal.ts`. Jangan memanggil `supabase.auth.getSession()` untuk keputusan keamanan; pakai `getClaims()`.
+- Dengan Cache Components, komponen yang membaca sesi harus di dalam `<Suspense>`, dan `notFound()` di dalamnya hanya menghasilkan soft 404 (status 200). Karena itu 404 untuk `/admin` diputuskan di `src/proxy.ts`. Halaman admin tetap memanggil `requireStaff()` sebagai lapisan kedua.
+- Setiap Server Action memeriksa sesi sendiri; jangan percaya bahwa halaman yang memanggilnya sudah dilindungi.
+- Tabel baru wajib `.enableRLS()`, lalu `npm run db:generate` dan commit folder `drizzle/`.
 
 Area yang wajib dibaca manusia baris per baris sebelum rilis: verifikasi webhook, modul lisensi dan fallback, pemeriksaan peran admin, unggahan file, sanitasi konten pengguna. Tandai PR yang menyentuh area ini.
 
