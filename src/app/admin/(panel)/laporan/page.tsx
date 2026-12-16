@@ -2,7 +2,7 @@ import { and, count, eq, gte, lte, sum } from "drizzle-orm";
 import { Suspense } from "react";
 import { getDb } from "@/db";
 import { licenses, orders, reminders, templates } from "@/db/schema";
-import { adminInput, adminLabel } from "@/components/admin/action-form";
+import { adminInput, adminLabel } from "@/components/admin/styles";
 import { endOfWibDate, startOfWibDate, toWibDateInput } from "@/lib/admin/dates";
 import { requireAdmin } from "@/lib/admin/guard";
 import { t } from "@/lib/i18n";

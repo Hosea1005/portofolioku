@@ -1,6 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
+import { adminInput, adminLabel } from "@/components/admin/styles";
 import { isMessageKey, t } from "@/lib/i18n";
 import { saveTemplateAction, type TemplateFormState } from "../actions";
 
@@ -19,8 +20,8 @@ type Values = {
   projectLimit: string;
 };
 
-const input = "h-11 w-full rounded-tombol border border-garis px-3 text-[15px] focus:outline-none focus:ring-2 focus:ring-tinta disabled:bg-latar-2";
-const label = "block text-sm font-medium";
+const input = `${adminInput} disabled:bg-latar-2`;
+const label = adminLabel;
 
 export function TemplateForm(props: {
   slug: string;

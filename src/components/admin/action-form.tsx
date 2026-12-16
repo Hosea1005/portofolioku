@@ -1,7 +1,8 @@
 "use client";
 
-import { startTransition, useActionState, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useRef, type ReactNode } from "react";
 import { isMessageKey, t } from "@/lib/i18n";
+import { adminInput, adminLabel } from "./styles";
 
 export type ActionState = { status: "idle" } | { status: "ok"; message?: string } | { status: "error"; message: string };
 
@@ -23,8 +24,17 @@ export function ActionForm({
   className?: string;
 }) {
   const [state, run, pending] = useActionState<ActionState, FormData>(action, { status: "idle" });
+  const ref = useRef<HTMLFormElement>(null);
+  // Setelah berhasil, kosongkan alasan supaya aksi berikutnya tidak memakai alasan lama.
+  useEffect(() => {
+    if (state.status !== "ok") return;
+    ref.current?.querySelectorAll<HTMLInputElement>('input[name="reason"]').forEach((el) => {
+      el.value = "";
+    });
+  }, [state]);
   return (
     <form
+      ref={ref}
       onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
@@ -37,7 +47,7 @@ export function ActionForm({
         <button type="submit" disabled={pending} className={`${filled ? "tombol-isi" : "tombol-garis"} disabled:opacity-60`}>
           {pending ? t("common.loading") : label}
         </button>
-        {state.status === "ok" ? <p role="status" className="text-sm">{text(`admin.done.${state.message ?? "saved"}`)}</p> : null}
+        {state.status === "ok" ? <p role="status" className="animate-[fade-in_200ms_ease-out] text-sm">{text(`admin.done.${state.message ?? "saved"}`)}</p> : null}
         {state.status === "error" ? <p role="alert" className="text-sm">! {text(`admin.errors.${state.message}`)}</p> : null}
       </div>
     </form>
@@ -48,9 +58,6 @@ function text(key: string) {
   return isMessageKey(key) ? t(key) : t("admin.common.failed");
 }
 
-export const adminInput =
-  "h-11 w-full rounded-tombol border border-garis px-3 text-[15px] focus:outline-none focus:ring-2 focus:ring-tinta";
-export const adminLabel = "block text-sm font-medium";
 
 /** Alasan wajib untuk aksi yang mengubah lisensi atau akun. */
 export function ReasonField({ id }: { id: string }) {

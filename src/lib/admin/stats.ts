@@ -119,14 +119,19 @@ export async function adminDashboard(now: Date) {
   const from60 = new Date(today.getTime() - 59 * DAY);
   const [current, previous] = await Promise.all([periodNumbers(from30), periodNumbers(from60, from30)]);
 
-  const dayExpr = (col: typeof orders.paidAt | typeof users.createdAt) => sql<string>`to_char(${col} at time zone 'Asia/Jakarta', 'YYYY-MM-DD')`;
-  const [revenueRows, signupRows] = await Promise.all([
+  const dayExpr = (col: typeof orders.paidAt | typeof users.createdAt | typeof portfolios.firstPublishedAt) => sql<string>`to_char(${col} at time zone 'Asia/Jakarta', 'YYYY-MM-DD')`;
+  const [revenueRows, signupRows, publishedRows] = await Promise.all([
     db
       .select({ day: dayExpr(orders.paidAt), total: sum(orders.total), n: count() })
       .from(orders)
       .where(and(eq(orders.status, "paid"), gte(orders.paidAt, from30)))
       .groupBy(dayExpr(orders.paidAt)),
     db.select({ day: dayExpr(users.createdAt), n: count() }).from(users).where(gte(users.createdAt, from30)).groupBy(dayExpr(users.createdAt)),
+    db
+      .select({ day: dayExpr(portfolios.firstPublishedAt), n: count() })
+      .from(portfolios)
+      .where(gte(portfolios.firstPublishedAt, from30))
+      .groupBy(dayExpr(portfolios.firstPublishedAt)),
   ]);
   const days = Array.from({ length: 30 }, (_, i) => wibDay(new Date(from30.getTime() + i * DAY)));
   const series = days.map((day) => ({
@@ -134,6 +139,7 @@ export async function adminDashboard(now: Date) {
     revenue: Number(revenueRows.find((r) => r.day === day)?.total ?? 0),
     orders: revenueRows.find((r) => r.day === day)?.n ?? 0,
     signups: signupRows.find((r) => r.day === day)?.n ?? 0,
+    published: publishedRows.find((r) => r.day === day)?.n ?? 0,
   }));
 
   const graceFrom = new Date(now.getTime() - GRACE_DAYS * DAY);

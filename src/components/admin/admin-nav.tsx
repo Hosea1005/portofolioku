@@ -13,7 +13,7 @@ function isActive(path: string, href: string) {
 export function AdminNav({ groups }: { groups: NavGroup[] }) {
   const path = usePathname();
   return (
-    <nav aria-label="Admin" className="-mx-2 overflow-x-auto md:mx-0 md:overflow-visible">
+    <nav aria-label="Admin" className="-mx-2 overflow-x-auto [scrollbar-width:none] md:mx-0 md:overflow-visible">
       <div className="flex gap-1 whitespace-nowrap px-2 md:flex-col md:gap-6 md:px-0">
         {groups.map((g) => (
           <div key={g.label} className="contents md:block">

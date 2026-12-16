@@ -470,7 +470,9 @@
         "percent": "Diskon persen maksimal 100.",
         "dates": "Tanggal berakhir harus setelah tanggal mulai.",
         "duplicate": "Kode ini sudah dipakai kupon lain."
-      }
+      },
+      "empty": "Belum ada kupon. Buat yang pertama lewat tombol di atas.",
+      "confirmDelete": "Hapus kupon {code}? Ini tidak bisa dibatalkan."
     },
     "users": {
       "title": "Pengguna",
@@ -604,19 +606,19 @@
       "openModeration": "Buka moderasi",
       "kpiLabel": "angka 30 hari terakhir",
       "kpi": {
-        "revenue": "pendapatan · 30 hari",
-        "orders": "order lunas · 30 hari",
-        "signups": "pendaftar baru · 30 hari",
-        "published": "terbit pertama · 30 hari"
+        "revenue": "Pendapatan 30 hari",
+        "orders": "Order lunas",
+        "signups": "Pendaftar baru",
+        "published": "Portofolio terbit"
       },
-      "today": "hari ini {v}",
+      "today": "Hari ini {v}",
       "fallbacks": "{n} fallback",
       "noCompare": "belum ada pembanding",
       "revenueChart": "Pendapatan harian",
       "signupChart": "Pendaftar harian",
       "last30": "30 hari terakhir",
       "now": "saat ini",
-      "cohort": "pendaftar 30 hari",
+      "cohort": "kohort 30 hari",
       "licenses": "Lisensi berbayar",
       "licensesTotal": "lisensi",
       "ended": "Habis atau dicabut",
@@ -628,7 +630,7 @@
       "total": "Total",
       "ordersN": "{n} order",
       "activity": "Aktivitas admin",
-      "noActivity": "Belum ada aktivitas.",
+      "noActivity": "Perubahan oleh admin (harga, kupon, lisensi) tercatat di sini.",
       "periods": "Angka per periode",
       "justNow": "baru saja",
       "minutesAgo": "{n} menit lalu",
@@ -663,7 +665,24 @@
       "retention": "Retensi perpanjangan",
       "lastMonth": "bulan lalu",
       "noPaid": "Belum ada template berbayar.",
-      "funnelSignup": "Daftar"
+      "funnelSignup": "Daftar",
+      "vsPrevious": "dibanding 30 hari sebelumnya",
+      "emptyRevenue": "Belum ada pembayaran dalam 30 hari ini. Grafik terisi otomatis begitu ada order lunas.",
+      "emptySignups": "Belum ada pendaftar dalam 30 hari ini.",
+      "emptyLicenses": "Belum ada lisensi berbayar. Komposisinya muncul setelah pembelian pertama.",
+      "emptyOrders": "Order muncul di sini begitu ada yang checkout.",
+      "seeLicenses": "Kelola lisensi",
+      "totalLabel": "total {v}",
+      "peopleN": "{n} orang",
+      "publishedN": "{n} terbit",
+      "headline": {
+        "review": "{n} order menunggu tinjauan. Mulai dari situ.",
+        "revenue": "Pendapatan 30 hari terakhir {v}.",
+        "up": "Pendapatan 30 hari terakhir {v}, naik {pct}% dari periode sebelumnya.",
+        "down": "Pendapatan 30 hari terakhir {v}, turun {pct}% dari periode sebelumnya.",
+        "signups": "{n} orang mendaftar dalam 30 hari terakhir. Belum ada pembayaran.",
+        "quiet": "Belum banyak yang terjadi. Angka di bawah terisi seiring pengguna datang."
+      }
     }
   },
   "email": {

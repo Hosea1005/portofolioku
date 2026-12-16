@@ -1,6 +1,7 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
+import { startTransition, useActionState, useEffect, useRef } from "react";
+import { adminInput, adminLabel } from "@/components/admin/styles";
 import { isMessageKey, t } from "@/lib/i18n";
 import { saveCouponAction, type CouponFormState } from "./actions";
 
@@ -17,14 +18,20 @@ export type CouponValues = {
   isActive: boolean;
 };
 
-const input = "h-11 w-full rounded-tombol border border-garis px-3 text-[15px] focus:outline-none focus:ring-2 focus:ring-tinta disabled:bg-latar-2";
-const label = "block text-sm font-medium";
+const input = `${adminInput} disabled:bg-latar-2`;
+const label = adminLabel;
 
 export function CouponForm({ id, initial: v, templates }: { id: string | null; initial: CouponValues; templates: { id: string; name: string }[] }) {
   const [state, action, pending] = useActionState<CouponFormState, FormData>(saveCouponAction.bind(null, id), { status: "idle" });
   const f = (name: string) => `${id ?? "baru"}-${name}`;
+  const ref = useRef<HTMLFormElement>(null);
+  // Kupon baru: kosongkan formulir setelah tersimpan supaya tidak terkirim dua kali.
+  useEffect(() => {
+    if (state.status === "saved" && id === null) ref.current?.reset();
+  }, [state, id]);
   return (
     <form
+      ref={ref}
       onSubmit={(e) => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
@@ -60,6 +67,7 @@ export function CouponForm({ id, initial: v, templates }: { id: string | null; i
       <fieldset>
         <legend className={label}>{t("admin.coupons.templates")}</legend>
         <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-[15px]">
+          {templates.length === 0 ? <span className="text-abu">{t("admin.dashboard.noPaid")}</span> : null}
           {templates.map((tpl) => (
             <label key={tpl.id} className="flex items-center gap-2">
               <input type="checkbox" name="templateIds" value={tpl.id} defaultChecked={v.templateIds.includes(tpl.id)} className="size-4 accent-tinta" />
