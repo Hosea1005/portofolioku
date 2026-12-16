@@ -50,6 +50,8 @@ async function publicPortfolio(request: NextRequest, sub: string, rest: string, 
       return NextResponse.redirect(`${publicUrlFor(status.to)}${rest}`, 301);
     case "gone":
       return gone();
+    case "review":
+      return underReview();
     case "missing":
       return notFound(request);
     case "ok":
@@ -67,6 +69,15 @@ async function gone() {
   return new NextResponse(page?.ok ? page.body : null, {
     status: 410,
     headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=60" },
+  });
+}
+
+/** ADM-07: portofolio yang disembunyikan admin. 503 sementara supaya mesin pencari tidak menghapusnya. */
+async function underReview() {
+  const page = await fetch(new URL("/sedang-ditinjau", siteUrl())).catch(() => null);
+  return new NextResponse(page?.ok ? page.body : null, {
+    status: 503,
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Retry-After": "86400" },
   });
 }
 

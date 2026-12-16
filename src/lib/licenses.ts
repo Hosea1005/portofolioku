@@ -124,6 +124,8 @@ export async function grantManualLicense(input: {
   userId: string;
   templateId: string;
   months: number;
+  /** ADM-04/ADM-06: alasan wajib, disimpan di audit log. */
+  reason: string;
   now: Date;
 }): Promise<ManualGrantResult> {
   return getDb().transaction(async (tx) => {
@@ -148,7 +150,7 @@ export async function grantManualLicense(input: {
       entity: "license",
       entityId: result.license.id,
       before: before ? licenseAudit(before) : null,
-      after: { ...licenseAudit(result.license), months: input.months },
+      after: { ...licenseAudit(result.license), months: input.months, reason: input.reason },
     });
     return { ok: true, license: result.license, subdomain: result.subdomain } as const;
   });

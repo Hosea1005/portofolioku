@@ -71,6 +71,8 @@ export default async function PublicPortfolioPage({ params }: PageProps<"/p/[sub
       cvUrl={data.content.contact.cv_asset_id ? `${base}/cv` : null}
       // PUB-05: label platform tertaut ke landing dengan parameter referral.
       badgeHref={`${siteUrl()}/?ref=${encodeURIComponent(sub)}`}
+        // ADM-07: tombol Laporkan di kaki halaman publik.
+        reportHref={`${siteUrl()}/laporkan?p=${encodeURIComponent(sub)}`}
       />
       <script dangerouslySetInnerHTML={{ __html: beacon }} />
     </>

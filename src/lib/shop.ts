@@ -30,9 +30,10 @@ export async function shopCatalog(): Promise<ShopTemplate[]> {
     return [
       {
         slug: row.slug,
-        name: meta.name,
-        description: meta.description,
-        professions: [...meta.professions],
+        // Nama, deskripsi, dan profesi bisa diubah admin (ADM-02); kode memberi nilai awal.
+        name: row.name || meta.name,
+        description: row.description || meta.description,
+        professions: row.professions.length ? [...row.professions] : [...meta.professions],
         isFree: row.isFree,
         firstPrice: row.firstPrice,
         renewalPrice: row.renewalPrice,

@@ -25,8 +25,8 @@ export async function templateOptions(userId: string, now: Date): Promise<Templa
     return [
       {
         slug: meta.slug,
-        name: meta.name,
-        description: meta.description,
+        name: row.name || meta.name,
+        description: row.description || meta.description,
         isFree: row.isFree,
         usable: row.isFree || usable.has(row.id),
         priceLabel:

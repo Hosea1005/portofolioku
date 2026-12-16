@@ -3,7 +3,8 @@ import { and, eq, gt, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { getLicense } from "@/lib/licenses";
 import { canApplyTemplate } from "@/lib/licensing";
-import { assets, portfolioThemeSettings, portfolios, portfolioVersions, settings, subdomainRedirects, templates } from "@/db/schema";
+import { AUTO_REPORT_PREFIX, suspiciousTerms } from "@/lib/moderation";
+import { abuseReports, assets, portfolioThemeSettings, portfolios, portfolioVersions, settings, subdomainRedirects, templates } from "@/db/schema";
 import { DEFAULT_FREE_SLUG, getMeta, resolveTheme } from "@/templates/catalog";
 import type { TemplateTheme } from "@/templates/types";
 import { emptyContent, parseContent, type PortfolioContent } from "./schema";
@@ -249,6 +250,17 @@ export async function publishPortfolio(userId: string, now: Date): Promise<Publi
       .update(portfolios)
       .set({ publishedVersionId: version.id, firstPublishedAt: p.firstPublishedAt ?? now })
       .where(eq(portfolios.id, p.id));
+
+    // ADM-07: kata kunci mencurigakan masuk antrean tinjauan, sekali selama belum ditangani.
+    const terms = suspiciousTerms(parsed.data);
+    if (terms.length) {
+      const [open] = await tx
+        .select({ id: abuseReports.id })
+        .from(abuseReports)
+        .where(and(eq(abuseReports.portfolioId, p.id), eq(abuseReports.status, "open")))
+        .limit(1);
+      if (!open) await tx.insert(abuseReports).values({ portfolioId: p.id, reason: `${AUTO_REPORT_PREFIX}${terms.join(", ")}` });
+    }
     return { ok: true, subdomain: p.subdomain, first: p.firstPublishedAt === null };
   });
 }

@@ -12,6 +12,7 @@ const bodySchema = z.object({
   email: z.email().max(254),
   templateSlug: z.string().min(1).max(40),
   months: z.number().int().min(1).max(12),
+  reason: z.string().trim().min(3).max(300),
 });
 
 /** Lisensi manual dari admin (tahap lisensi). Hanya peran dengan izin licenses.manage. */
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "user" }, { status: 404 });
   if (!template) return NextResponse.json({ error: "template" }, { status: 404 });
 
-  const result = await grantManualLicense({ actorId: auth.user.id, userId: user.id, templateId: template.id, months: parsed.data.months, now: new Date() });
+  const result = await grantManualLicense({ actorId: auth.user.id, userId: user.id, templateId: template.id, months: parsed.data.months, reason: parsed.data.reason, now: new Date() });
   if (!result.ok) return NextResponse.json({ error: result.reason }, { status: 422 });
   if (result.subdomain) revalidateTag(publicTag(result.subdomain), { expire: 0 });
   return NextResponse.json({ licenseId: result.license.id, expiresAt: result.license.expiresAt.toISOString() });

@@ -27,6 +27,8 @@ export type TemplateProps = {
   cvUrl: string | null;
   /** Tautan label "Dibuat dengan Portofolioku" (dengan parameter referral). */
   badgeHref: string;
+  /** ADM-07: tautan "Laporkan" di kaki halaman publik. Kosong di pratinjau dan contoh. */
+  reportHref?: string;
   /** Watermark "Pratinjau" (TKO-02). */
   preview?: boolean;
 };

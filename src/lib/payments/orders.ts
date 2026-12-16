@@ -192,14 +192,16 @@ export type SettleResult = { changed: boolean; status: OrderStatus | null; userI
  */
 async function settleOrder(
   code: string,
-  input: { target?: OrderStatus; paymentMethod?: string | null },
+  input: { target?: OrderStatus; paymentMethod?: string | null; fromReview?: boolean },
   now: Date,
 ): Promise<SettleResult> {
   const target = input.target ?? "paid";
   return getDb().transaction(async (tx) => {
     const [order] = await tx.select().from(orders).where(eq(orders.code, code)).for("update").limit(1);
     if (!order) return { changed: false, status: null };
-    if (!canTransition(order.status as OrderStatus, target)) return { changed: false, status: order.status as OrderStatus };
+    // needs_review hanya bisa diselesaikan admin (ADM-05), tidak oleh webhook atau rekonsiliasi.
+    const reviewOk = input.fromReview === true && order.status === "needs_review" && (target === "paid" || target === "failed");
+    if (!reviewOk && !canTransition(order.status as OrderStatus, target)) return { changed: false, status: order.status as OrderStatus };
 
     if (target !== "paid") {
       await tx.update(orders).set({ status: target }).where(eq(orders.id, order.id));
@@ -280,6 +282,14 @@ export async function handleMidtransStatus(code: string, payloadAmount: unknown,
   if (!target || target === "pending") return { kind: "ignored" };
   const result = await settleOrder(code, { target, paymentMethod: official.payment_type ?? null }, now);
   return { kind: "settled", result };
+}
+
+/**
+ * ADM-05: admin menyelesaikan order needs_review setelah memeriksa dashboard Midtrans.
+ * Terima = paid dengan alur lisensi biasa; tolak = failed. Dicatat di audit log oleh pemanggil.
+ */
+export async function resolveReviewedOrder(code: string, accept: boolean, now: Date): Promise<SettleResult> {
+  return settleOrder(code, { target: accept ? "paid" : "failed", fromReview: true }, now);
 }
 
 /** Rekonsiliasi tiap jam: order pending 30 menit sampai 25 jam dicek ke Get Status API. */

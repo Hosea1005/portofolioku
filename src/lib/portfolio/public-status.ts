@@ -7,6 +7,7 @@ export type PublicStatus =
   | { kind: "ok" }
   | { kind: "missing" }
   | { kind: "gone" }
+  | { kind: "review" }
   | { kind: "redirect"; to: string };
 
 /**
@@ -23,6 +24,8 @@ export async function lookupPublicStatus(subdomain: string, now: Date): Promise<
     .limit(1);
   if (row) {
     if (row.status === "deleted") return { kind: "gone" };
+    // ADM-07: disembunyikan admin, tampil "Portofolio ini sedang ditinjau".
+    if (row.status === "hidden_by_admin") return { kind: "review" };
     if (row.status !== "active" || !row.published) return { kind: "missing" };
     return { kind: "ok" };
   }
@@ -43,6 +46,11 @@ export async function lookupPublicStatus(subdomain: string, now: Date): Promise<
 const memo = new Map<string, { value: PublicStatus; until: number }>();
 const MEMO_MS = 10_000;
 const MEMO_MAX = 5_000;
+
+/** Lupakan status satu subdomain, mis. setelah admin menyembunyikan atau memulihkannya. */
+export function forgetPublicStatus(subdomain: string) {
+  memo.delete(subdomain);
+}
 
 export async function publicStatus(subdomain: string, now = new Date()): Promise<PublicStatus> {
   const hit = memo.get(subdomain);

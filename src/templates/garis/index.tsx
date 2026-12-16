@@ -13,7 +13,7 @@ const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], var
  * Garis: untuk UI/UX dan developer. Proyek tampil sebagai daftar bernomor yang padat,
  * supaya rekruter bisa memindai judul, peran, dan tahun dalam beberapa detik.
  */
-function Garis({ content, theme, entitlements, assetUrl, cvUrl, badgeHref, preview }: TemplateProps) {
+function Garis({ content, theme, entitlements, assetUrl, cvUrl, badgeHref, reportHref, preview }: TemplateProps) {
   const palette = meta.palettes.find((p) => p.key === theme.accentKey) ?? meta.palettes[0];
   const dark = theme.colorMode === "dark";
   const font = theme.fontPairKey === "plex" ? "var(--garis-plex)" : "var(--garis-grotesk)";
@@ -220,7 +220,14 @@ function Garis({ content, theme, entitlements, assetUrl, cvUrl, badgeHref, previ
         <main>{sections.map((key) => render[key]())}</main>
         <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--t-line)] py-8 font-[family-name:var(--garis-mono)] text-xs text-[var(--t-muted)]">
           <span>© {profile.name}</span>
-          {entitlements.showPlatformBadge ? <a href={badgeHref}>{t("template.badge")}</a> : null}
+          <span className="flex gap-5">
+            {entitlements.showPlatformBadge ? <a href={badgeHref}>{t("template.badge")}</a> : null}
+            {reportHref ? (
+              <a href={reportHref} rel="nofollow">
+                {t("template.report")}
+              </a>
+            ) : null}
+          </span>
         </footer>
       </div>
     </div>

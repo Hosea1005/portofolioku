@@ -12,7 +12,7 @@ const work = Work_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], vari
  * Arsip: untuk desain grafis serta foto dan video. Gambar sampul mengambil ruang terbesar,
  * teks mundur ke pinggir. Grid dua kolom yang tidak rata membuat karya terasa seperti dipajang.
  */
-function Arsip({ content, theme, entitlements, assetUrl, cvUrl, badgeHref, preview }: TemplateProps) {
+function Arsip({ content, theme, entitlements, assetUrl, cvUrl, badgeHref, reportHref, preview }: TemplateProps) {
   const palette = meta.palettes.find((p) => p.key === theme.accentKey) ?? meta.palettes[0];
   const dark = theme.colorMode === "dark";
   const display = theme.fontPairKey === "sans" ? "var(--arsip-sans)" : "var(--arsip-serif)";
@@ -182,7 +182,14 @@ function Arsip({ content, theme, entitlements, assetUrl, cvUrl, badgeHref, previ
         <main>{sections.map((key) => render[key]())}</main>
         <footer className="flex flex-wrap justify-between gap-4 border-t border-[var(--t-line)] py-8 text-xs text-[var(--t-muted)]">
           <span>© {profile.name}</span>
-          {entitlements.showPlatformBadge ? <a href={badgeHref}>{t("template.badge")}</a> : null}
+          <span className="flex gap-5">
+            {entitlements.showPlatformBadge ? <a href={badgeHref}>{t("template.badge")}</a> : null}
+            {reportHref ? (
+              <a href={reportHref} rel="nofollow">
+                {t("template.report")}
+              </a>
+            ) : null}
+          </span>
         </footer>
       </div>
     </div>
