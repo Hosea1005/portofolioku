@@ -3,9 +3,154 @@
     "heroBefore": "Portofolio yang",
     "heroItalic": "dibaca",
     "heroAfter": "rekruter. Jadi dalam 15 menit.",
+    "heroLead": "Isi data sekali. Pilih template. Kirim satu link, bukan lima file PDF.",
     "cta": "Buat portofolio gratis",
-    "status": "Sedang dibangun",
-    "signIn": "Masuk"
+    "ctaNote": "gratis selamanya untuk template dasar",
+    "signIn": "Masuk",
+    "nav": {
+      "templates": "Template",
+      "pricing": "Harga",
+      "about": "Tentang",
+      "signIn": "Masuk",
+      "dashboard": "Dasbor",
+      "menu": "Navigasi utama"
+    },
+    "sampleLabel": "contoh · data fiktif",
+    "phoneLabel": "Pratinjau portofolio contoh {name}",
+    "professions": [
+      "ui/ux",
+      "developer",
+      "desain grafis",
+      "ilustrator",
+      "foto & video",
+      "penulis",
+      "marketing",
+      "arsitektur"
+    ],
+    "switch": {
+      "label": "satu isi, banyak tampilan",
+      "title": "Ganti tampilan kapan saja. Isinya tetap.",
+      "body": "Proyek, pengalaman, dan kontakmu disimpan terpisah dari template. Pindah template tidak menghapus apa pun.",
+      "pick": "Pilih template untuk pratinjau"
+    },
+    "steps": {
+      "label": "cara kerja",
+      "title": "Tiga langkah. Tidak perlu bisa coding.",
+      "one": {
+        "title": "Isi data",
+        "body": "Profil, proyek, pengalaman, dan kontak. Formnya tersimpan otomatis setiap detik."
+      },
+      "two": {
+        "title": "Pilih template",
+        "body": "Lihat isimu langsung di template, bukan data contoh. Ganti sampai pas."
+      },
+      "three": {
+        "title": "Kirim link",
+        "body": "Terbitkan, lalu tempel nama.portofolioku.id di CV, LinkedIn, atau lamaran."
+      }
+    },
+    "facts": {
+      "label": "yang kamu dapat",
+      "title": "Angka yang bisa kamu cek sendiri.",
+      "free": {
+        "value": "Rp0",
+        "body": "untuk membuat dan menerbitkan portofolio dengan template dasar."
+      },
+      "projects": {
+        "value": "6 proyek",
+        "body": "tampil di template gratis. Cukup untuk lamaran pertama."
+      },
+      "link": {
+        "value": "1 link",
+        "body": "nama.portofolioku.id yang bisa kamu tempel di mana saja."
+      },
+      "grace": {
+        "value": "7 hari",
+        "body": "masa tenggang sebelum tampilan kembali ke template gratis. Isimu tidak hilang."
+      }
+    },
+    "store": {
+      "label": "toko template",
+      "title": "Pilih yang cocok dengan bidangmu.",
+      "all": "semua",
+      "free": "gratis",
+      "preview": "Lihat contoh {name}",
+      "empty": "Belum ada template untuk bidang ini. Template gratis tetap bisa dipakai.",
+      "more": "Template berbayar menyusul. Harganya tertulis jelas di tiap template."
+    },
+    "pricing": {
+      "label": "harga",
+      "title": "Gratis untuk mulai. Bayar hanya untuk tampilan tertentu.",
+      "colFeature": "",
+      "colFree": "Gratis",
+      "colPaid": "Template berbayar",
+      "rows": {
+        "publish": [
+          "Terbit di nama.portofolioku.id",
+          "ya",
+          "ya"
+        ],
+        "projects": [
+          "Jumlah proyek",
+          "maksimal 6",
+          "tanpa batas"
+        ],
+        "badge": [
+          "Label Dibuat dengan Portofolioku",
+          "tampil",
+          "disembunyikan"
+        ],
+        "period": [
+          "Masa aktif",
+          "selamanya",
+          "1 bulan, diperpanjang manual"
+        ],
+        "domain": [
+          "Domain sendiri",
+          "tidak",
+          "bisa"
+        ]
+      },
+      "note": "Tidak ada perpanjangan otomatis. Kami mengingatkan sebelum masa aktif habis."
+    },
+    "faq": {
+      "title": "Pertanyaan yang sering masuk",
+      "items": [
+        [
+          "Apa yang terjadi kalau masa aktif template habis?",
+          "Ada masa tenggang 7 hari. Setelah itu portofoliomu tampil dengan template gratis. Link tetap hidup dan isinya tidak hilang."
+        ],
+        [
+          "Apakah saya ditagih otomatis tiap bulan?",
+          "Tidak. Perpanjangan selalu manual. Kamu yang memutuskan kapan membayar."
+        ],
+        [
+          "Bisa ganti template setelah terbit?",
+          "Bisa, kapan saja. Isi disimpan terpisah, jadi pindah template tidak menghapus apa pun."
+        ],
+        [
+          "Di mana file dan foto saya disimpan?",
+          "Di server kami sendiri, bukan layanan penyimpanan pihak ketiga. File tidak pernah dijual atau dipakai untuk iklan."
+        ],
+        [
+          "Metode bayar apa saja?",
+          "QRIS, GoPay, ShopeePay, dan transfer virtual account."
+        ]
+      ]
+    },
+    "closing": {
+      "title": "Rekruter menunggu linkmu.",
+      "body": "Mulai sekarang, terbit dalam satu sore."
+    },
+    "footer": {
+      "tagline": "Portofolio online untuk mahasiswa tingkat akhir dan fresh graduate.",
+      "product": "Produk",
+      "company": "Portofolioku",
+      "terms": "Syarat layanan",
+      "privacy": "Privasi",
+      "contact": "Kontak",
+      "copyright": "© Portofolioku. Dibuat di Indonesia."
+    }
   },
   "common": {
     "brand": "Portofolioku",
@@ -108,6 +253,113 @@
     "reset": {
       "subject": "Atur ulang password Portofolioku",
       "body": "Halo {name},\n\nBuka link ini untuk membuat password baru:\n{url}\n\nLink berlaku 1 jam. Kalau kamu tidak meminta ini, abaikan email ini. Passwordmu tidak berubah."
+    }
+  },
+  "template": {
+    "nav": {
+      "projects": "Proyek",
+      "about": "Tentang",
+      "experience": "Pengalaman",
+      "contact": "Kontak"
+    },
+    "sections": {
+      "about": "Tentang",
+      "projects": "Proyek",
+      "experience": "Pengalaman",
+      "education": "Pendidikan",
+      "skills": "Keahlian",
+      "certificates": "Sertifikat",
+      "contact": "Kontak"
+    },
+    "caseStudy": {
+      "open": "Baca studi kasus",
+      "problem": "Masalah",
+      "process": "Proses",
+      "result": "Hasil"
+    },
+    "contactLead": "Mau ngobrol soal proyek atau lowongan?",
+    "email": "Email",
+    "whatsapp": "WhatsApp",
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
+    "behance": "Behance",
+    "downloadCv": "Unduh CV",
+    "now": "sekarang",
+    "badge": "Dibuat dengan Portofolioku",
+    "report": "Laporkan"
+  },
+  "editor": {
+    "errors": {
+      "tooLong": "Teksnya terlalu panjang. Pendekkan sedikit.",
+      "required": "Bagian ini wajib diisi.",
+      "url": "Link harus diawali https:// atau http://.",
+      "year": "Tulis tahun 4 angka, misalnya 2024.",
+      "month": "Pilih bulan dan tahun.",
+      "galleryMax": "Galeri maksimal 12 gambar. Hapus satu dulu.",
+      "linksMax": "Maksimal 5 link per proyek.",
+      "whatsapp": "Nomor WhatsApp diawali 08 atau +62, misalnya 081234567890."
+    }
+  },
+  "catalog": {
+    "garis": "Daftar proyek bernomor yang padat. Rekruter memindai judul, peran, dan tahun dalam hitungan detik.",
+    "arsip": "Gambar sampul mengambil ruang terbesar. Cocok untuk desain grafis, ilustrasi, dan foto.",
+    "professions": {
+      "uiux": "ui/ux",
+      "developer": "developer",
+      "graphic": "desain grafis",
+      "photo_video": "foto & video",
+      "writer_marketer": "penulis",
+      "other": "lainnya"
+    }
+  },
+  "about": {
+    "metaTitle": "Tentang Portofolioku",
+    "label": "tentang",
+    "heroBefore": "Kami membuat ini untuk",
+    "heroItalic": "lamaran",
+    "heroAfter": "pertamamu.",
+    "lead": "Portofolioku lahir dari hal sederhana. Banyak lulusan punya karya bagus, tapi kirimnya lewat lima file PDF yang berat dibuka di HP.",
+    "why": {
+      "label": "kenapa ada",
+      "title": "Karya bagus layak tampil rapi.",
+      "body1": "Membuat situs sendiri butuh waktu, hosting, dan sedikit coding. Builder umum terlalu banyak pilihan untuk satu kebutuhan: menunjukkan karya ke rekruter.",
+      "body2": "Jadi kami membuat satu form, beberapa template yang dipikirkan matang, dan satu link yang mudah diingat."
+    },
+    "principles": {
+      "label": "cara kami bekerja",
+      "title": "Yang kami pegang.",
+      "items": [
+        [
+          "Isimu milikmu",
+          "Data portofolio disimpan terpisah dari template. Kamu bisa ganti tampilan atau berhenti membayar tanpa kehilangan isi."
+        ],
+        [
+          "Data tetap di server kami",
+          "Foto dan CV disimpan di server sendiri, bukan dijual ke pengiklan. Akses file selalu diperiksa."
+        ],
+        [
+          "Harga ditulis jelas",
+          "Bayar per template, masa aktif 1 bulan. Tidak ada perpanjangan diam-diam atau hitung mundur palsu."
+        ],
+        [
+          "Link tidak pernah mati",
+          "Kalau pembayaran telat, halamanmu pindah ke template gratis. Rekruter tidak akan melihat halaman error."
+        ]
+      ]
+    },
+    "not": {
+      "label": "yang tidak kami buat",
+      "title": "Fokus itu memilih.",
+      "body": "Portofolioku bukan blog, toko online, atau editor drag-and-drop. Kami memilih satu hal dan mengerjakannya dengan teliti.",
+      "items": [
+        "blog",
+        "toko online",
+        "editor drag-and-drop",
+        "aplikasi mobile"
+      ]
+    },
+    "closing": {
+      "title": "Siap menunjukkan karyamu?"
     }
   }
 }
