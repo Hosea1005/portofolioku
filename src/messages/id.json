@@ -210,7 +210,11 @@
       "linkInvalid": "Link ini sudah kedaluwarsa atau sudah dipakai. Minta link baru dari halaman masuk.",
       "sessionMissing": "Sesimu sudah berakhir. Minta link atur ulang yang baru.",
       "server": "Server kami sedang bermasalah. Coba lagi beberapa menit lagi.",
-      "googleNotLinked": "Email ini sudah terdaftar dengan password tapi belum diverifikasi. Masuk dengan password, verifikasi email, lalu coba Google lagi."
+      "googleNotLinked": "Email ini sudah terdaftar dengan password tapi belum diverifikasi. Masuk dengan password, verifikasi email, lalu coba Google lagi.",
+      "googleOff": "Login Google belum aktif di server ini. Pakai email dan password dulu.",
+      "googleCancelled": "Kamu membatalkan login Google. Coba lagi, atau pakai email dan password.",
+      "googleRetry": "Sesi login Google kedaluwarsa. Klik tombol Google sekali lagi.",
+      "googleNoEmail": "Akun Google ini tidak memberi alamat email. Pakai akun Google lain atau email dan password."
     },
     "twoFactor": {
       "title": "Masukkan kode autentikator",

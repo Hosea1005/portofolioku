@@ -20,3 +20,11 @@ describe("Pesan error akun", () => {
     expect(linkErrorKey(null)).toBeUndefined();
   });
 });
+
+describe("Pesan error login Google", () => {
+  it("AKN-02 login Google dibatalkan atau kedaluwarsa punya pesan sendiri", () => {
+    expect(linkErrorKey("access_denied")).toBe("auth.errors.googleCancelled");
+    expect(linkErrorKey("state_mismatch")).toBe("auth.errors.googleRetry");
+    expect(linkErrorKey("email_not_found")).toBe("auth.errors.googleNoEmail");
+  });
+});

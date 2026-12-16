@@ -33,10 +33,22 @@ npm run dev
 
 Kalau `RESEND_API_KEY` kosong, email verifikasi dan atur ulang password dicetak ke terminal tempat `npm run dev` berjalan. Salin link dari sana ke browser.
 
-## 4. Login Google (opsional)
+## 4. Login Google (OAuth)
 
-Buat OAuth client di Google Cloud Console (tipe Web application). Authorized redirect URI:
-`http://localhost:3000/api/auth/callback/google` (dan versi domain produksi). Isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`.
+Ada dua cara masuk: Google, atau email + password (alamat Gmail juga bisa dipakai di sini). Tombol Google baru muncul di `/masuk` dan `/daftar` setelah dua variabel di bawah diisi.
+
+1. Buka Google Cloud Console, buat project, lalu buka **APIs & Services > OAuth consent screen**. Pilih External, isi nama aplikasi dan email dukungan. Scope cukup `email`, `profile`, `openid`.
+2. Buka **Credentials > Create credentials > OAuth client ID**, tipe **Web application**.
+3. Authorized JavaScript origins: `http://localhost:3000` (dan `https://portofolioku.id` di produksi).
+4. Authorized redirect URIs: `http://localhost:3000/api/auth/callback/google` (dan `https://portofolioku.id/api/auth/callback/google`).
+5. Salin Client ID dan Client secret ke `.env`:
+   ```
+   GOOGLE_CLIENT_ID=...
+   GOOGLE_CLIENT_SECRET=...
+   ```
+6. Restart `npm run dev`.
+
+Selama consent screen masih mode Testing, hanya email yang kamu tambahkan sebagai test user yang bisa masuk. Kalau pengguna sudah daftar dengan email + password lalu masuk dengan Google memakai email yang sama, akunnya disatukan.
 
 ## 5. Menjadikan akunmu owner
 

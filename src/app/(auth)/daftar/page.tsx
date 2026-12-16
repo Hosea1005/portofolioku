@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { googleEnabled } from "@/lib/auth/providers";
 import { t } from "@/lib/i18n";
 import { Divider, GoogleButton } from "../google-button";
 import { SignUpForm } from "./sign-up-form";
@@ -12,10 +13,14 @@ export default function SignUpPage() {
       <h1 className="text-[28px] font-medium tracking-[-0.02em] md:text-[40px]">{t("auth.signUp.title")}</h1>
       <p className="mt-2 text-abu">{t("auth.signUp.lead")}</p>
       <div className="mt-8">
-        <GoogleButton />
+        {googleEnabled() ? (
+          <>
+            <GoogleButton />
+            <Divider />
+          </>
+        ) : null}
+        <SignUpForm />
       </div>
-      <Divider />
-      <SignUpForm />
       <p className="mt-6 text-sm text-abu">
         {t("auth.signUp.haveAccount")}{" "}
         <Link href="/masuk" className="font-medium text-tinta underline underline-offset-4">

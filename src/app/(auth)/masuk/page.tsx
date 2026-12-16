@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { googleEnabled } from "@/lib/auth/providers";
 import { t } from "@/lib/i18n";
 import { SignInForm } from "./sign-in-form";
 
@@ -12,7 +13,7 @@ export default function SignInPage() {
       <h1 className="text-[28px] font-medium tracking-[-0.02em] md:text-[40px]">{t("auth.signIn.title")}</h1>
       <div className="mt-8">
         <Suspense>
-          <SignInForm />
+          <SignInForm google={googleEnabled()} />
         </Suspense>
       </div>
       <p className="mt-6 text-sm text-abu">

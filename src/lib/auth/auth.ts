@@ -9,16 +9,17 @@ import { accounts, sessions, twoFactors, users, verifications } from "@/db/schem
 import { sendEmail } from "@/lib/email";
 import { siteUrl } from "@/lib/env";
 import { t } from "@/lib/i18n";
+import { googleEnabled } from "./providers";
 
 /**
  * Konfigurasi Better Auth. Semua data akun ada di Postgres milik sendiri.
  * Dibuat saat pertama dipakai supaya build tidak butuh DATABASE_URL.
  */
 function createAuth() {
-  const google =
-    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
-      ? { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET }
-      : undefined;
+  // AKN-02: "select_account" supaya pengguna bisa memilih akun Google, bukan langsung akun terakhir.
+  const google = googleEnabled()
+    ? { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET!, prompt: "select_account" as const }
+    : undefined;
 
   return betterAuth({
     appName: "Portofolioku",

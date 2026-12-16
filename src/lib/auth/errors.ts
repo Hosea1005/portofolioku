@@ -34,6 +34,9 @@ export function authErrorKey(error: { code?: string; status?: number } | null | 
 export function linkErrorKey(code: string | null): MessageKey | undefined {
   if (!code) return undefined;
   if (code === "account_not_linked") return "auth.errors.googleNotLinked";
+  if (code === "access_denied") return "auth.errors.googleCancelled";
+  if (code === "state_mismatch" || code === "please_restart_the_process" || code === "invalid_code") return "auth.errors.googleRetry";
+  if (code === "email_not_found" || code === "email_doesn't_match") return "auth.errors.googleNoEmail";
   if (code === "INVALID_TOKEN" || code === "TOKEN_EXPIRED" || code === "invalid_token") return "auth.errors.linkInvalid";
   return "auth.errors.server";
 }

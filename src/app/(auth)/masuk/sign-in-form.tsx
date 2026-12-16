@@ -9,7 +9,7 @@ import { safeNextPath, signInSchema } from "@/lib/auth/validation";
 import { t } from "@/lib/i18n";
 import { Divider, GoogleButton } from "../google-button";
 
-export function SignInForm() {
+export function SignInForm({ google }: { google: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNextPath(params.get("next"));
@@ -29,8 +29,12 @@ export function SignInForm() {
 
   return (
     <>
-      <GoogleButton next={next} />
-      <Divider />
+      {google ? (
+        <>
+          <GoogleButton next={next} />
+          <Divider />
+        </>
+      ) : null}
       <form onSubmit={form.onSubmit} className="flex flex-col gap-5" noValidate>
         <FormError message={form.error ?? (linkError ? t(linkError) : undefined)} />
         <Field name="email" type="email" label={t("auth.fields.email")} autoComplete="email" inputMode="email" error={form.fieldErrors.email} />
