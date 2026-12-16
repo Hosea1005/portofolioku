@@ -55,3 +55,17 @@ Foto dan CV disimpan di folder `STORAGE_DIR` (default `./storage`), di luar fold
 ## Catatan produksi
 
 Karena file disimpan di disk lokal, aplikasi harus berjalan di server dengan disk tetap (VPS atau server sendiri, `npm run build && npm start` di belakang Nginx/Caddy dengan HTTPS). Hosting serverless seperti Vercel tidak cocok, karena disknya hilang setiap deploy.
+
+### Subdomain portofolio
+
+Arahkan DNS wildcard `*.portofolioku.id` (dan `portofolioku.id`) ke server, dengan sertifikat wildcard di Nginx/Caddy. Proxy aplikasi memetakan `nama.portofolioku.id` ke halaman portofolio. Saat development, buka `http://localhost:3000/p/nama` atau `http://nama.localhost:3000`.
+
+### Job lisensi tiap 15 menit (BR-16)
+
+Isi `CRON_SECRET` dengan string acak minimal 32 karakter, lalu pasang cron di server:
+
+```
+*/15 * * * * curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://portofolioku.id/api/cron/lisensi
+```
+
+Job memperbarui status lisensi dan memasang template fallback untuk lisensi yang sudah lewat masa tenggang. Di Windows saat development, jalankan perintah `curl` yang sama ke `http://localhost:3000` secara manual.

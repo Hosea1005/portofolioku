@@ -1,6 +1,8 @@
 import "server-only";
 import { and, eq, gt, sql } from "drizzle-orm";
 import { getDb } from "@/db";
+import { getLicense } from "@/lib/licenses";
+import { canApplyTemplate } from "@/lib/licensing";
 import { assets, portfolioThemeSettings, portfolios, portfolioVersions, settings, subdomainRedirects, templates } from "@/db/schema";
 import { DEFAULT_FREE_SLUG, getMeta, resolveTheme } from "@/templates/catalog";
 import type { TemplateTheme } from "@/templates/types";
@@ -147,8 +149,10 @@ export async function applyTemplate(userId: string, slug: string, theme: Partial
   const meta = getMeta(slug);
   const template = await templateRowBySlug(slug);
   if (!meta || !template || !template.isActive) return { ok: false as const, reason: "template" as const };
-  // Template berbayar perlu lisensi aktif; diperiksa di tahap lisensi. Untuk sekarang hanya gratis.
-  if (!template.isFree) return { ok: false as const, reason: "license" as const };
+  // BR-22: template berbayar boleh dipasang langsung kalau lisensinya active atau grace.
+  if (!template.isFree && !canApplyTemplate(template, await getLicense(userId, template.id), new Date())) {
+    return { ok: false as const, reason: "license" as const };
+  }
 
   const [portfolio] = await db.select({ id: portfolios.id }).from(portfolios).where(eq(portfolios.userId, userId)).limit(1);
   if (!portfolio) return { ok: false as const, reason: "missing" as const };
@@ -157,7 +161,8 @@ export async function applyTemplate(userId: string, slug: string, theme: Partial
   await db.transaction(async (tx) => {
     await tx
       .update(portfolios)
-      .set({ appliedTemplateId: template.id, isFallbackApplied: false, updatedAt: new Date() })
+      // Pilihan sadar pengguna: tanda fallback dihapus supaya BR-18 tidak menggantinya lagi.
+      .set({ appliedTemplateId: template.id, isFallbackApplied: false, fallbackFromTemplateId: null, updatedAt: new Date() })
       .where(eq(portfolios.id, portfolio.id));
     await tx
       .insert(portfolioThemeSettings)

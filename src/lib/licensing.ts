@@ -36,9 +36,15 @@ function endOfJakartaDay(year: number, month: number, day: number): Date {
  * bulan itu kalau tanggalnya tidak ada. Hasilnya pukul 23.59.59 WIB.
  */
 export function addOneMonth(from: Date): Date {
+  return addMonths(from, 1);
+}
+
+/** BR-10 untuk n bulan sekaligus (dipakai batas 3 bulan BR-13 dan lisensi manual). */
+export function addMonths(from: Date, months: number): Date {
   const { year, month, day } = jakartaDateParts(from);
-  const targetYear = month === 11 ? year + 1 : year;
-  const targetMonth = (month + 1) % 12;
+  const total = month + months;
+  const targetYear = year + Math.floor(total / 12);
+  const targetMonth = ((total % 12) + 12) % 12;
   const targetDay = Math.min(day, daysInMonth(targetYear, targetMonth));
   return endOfJakartaDay(targetYear, targetMonth, targetDay);
 }
@@ -52,4 +58,162 @@ export function licenseStatus(expiresAt: Date, now: Date): LicenseStatus {
   if (t <= expiresAt.getTime()) return "active";
   if (t <= expiresAt.getTime() + GRACE_DAYS * DAY_MS) return "grace";
   return "expired";
+}
+
+/** Data lisensi yang dibutuhkan perhitungan. Sama dengan baris tabel `licenses`. */
+export type LicenseLike = {
+  startsAt: Date;
+  expiresAt: Date;
+  lockedRenewalPrice: number;
+  revokedAt: Date | null;
+};
+
+/** BR-14 ditambah BR-27: lisensi yang dicabut admin langsung expired. */
+export function effectiveStatus(license: LicenseLike, now: Date): LicenseStatus {
+  if (license.revokedAt && license.revokedAt.getTime() <= now.getTime()) return "expired";
+  return licenseStatus(license.expiresAt, now);
+}
+
+/** BR-15: hak template berbayar tetap jalan selama active dan grace. */
+export function licenseUsable(license: LicenseLike | null, now: Date): boolean {
+  return license !== null && effectiveStatus(license, now) !== "expired";
+}
+
+/** Akhir masa tenggang: setelah instan ini lisensi expired dan fallback berlaku. */
+export function graceEndsAt(license: LicenseLike): Date {
+  const end = license.expiresAt.getTime() + GRACE_DAYS * DAY_MS;
+  return new Date(license.revokedAt ? Math.min(end, license.revokedAt.getTime()) : end);
+}
+
+export type OrderType = "first_purchase" | "renewal" | "reactivation";
+
+/** BR-06: jenis order ditentukan server dari lisensi yang ada, tidak pernah dari klien. */
+export function orderTypeFor(license: LicenseLike | null, now: Date): OrderType {
+  if (!license) return "first_purchase";
+  return effectiveStatus(license, now) === "expired" ? "reactivation" : "renewal";
+}
+
+/** BR-13: sisa masa aktif maksimal 3 bulan ke depan. */
+export const MAX_MONTHS_AHEAD = 3;
+
+export type RenewCheck = { ok: true; newExpiresAt: Date } | { ok: false; reason: "tooFarAhead"; paidUntil: Date };
+
+/** BR-12 dan BR-13: hasil perpanjangan, atau ditolak kalau melewati batas 3 bulan dari sekarang. */
+export function checkRenewal(license: LicenseLike, now: Date): RenewCheck {
+  const newExpiresAt = addOneMonth(license.expiresAt);
+  if (newExpiresAt.getTime() > addMonths(now, MAX_MONTHS_AHEAD).getTime()) {
+    return { ok: false, reason: "tooFarAhead", paidUntil: license.expiresAt };
+  }
+  return { ok: true, newExpiresAt };
+}
+
+export type LicensePeriod = { startsAt: Date; expiresAt: Date; lockedRenewalPrice: number };
+
+/**
+ * Masa aktif baru setelah pembayaran terkonfirmasi.
+ * - BR-11: pembelian pertama dan aktivasi ulang mulai saat bayar, habis 1 bulan kemudian.
+ * - BR-12: perpanjangan menambah 1 bulan dari expires_at lama; tidak ada hari tambahan atau hilang.
+ * - BR-05: harga perpanjangan dikunci saat lisensi dibuat atau diaktifkan ulang.
+ */
+export function periodAfterPayment(
+  type: OrderType,
+  license: LicenseLike | null,
+  paidAt: Date,
+  currentRenewalPrice: number,
+): LicensePeriod {
+  if (type === "renewal" && license) {
+    return { startsAt: license.startsAt, expiresAt: addOneMonth(license.expiresAt), lockedRenewalPrice: license.lockedRenewalPrice };
+  }
+  return { startsAt: paidAt, expiresAt: addOneMonth(paidAt), lockedRenewalPrice: currentRenewalPrice };
+}
+
+/**
+ * Lisensi manual dari admin (ADM): menambah n bulan. Lisensi yang masih jalan diperpanjang dari
+ * expires_at lama (seperti BR-12); yang belum ada atau sudah expired dimulai dari sekarang (seperti BR-11).
+ */
+export function periodForManualGrant(
+  license: LicenseLike | null,
+  months: number,
+  now: Date,
+  currentRenewalPrice: number,
+): LicensePeriod {
+  if (license && licenseUsable(license, now)) {
+    return { startsAt: license.startsAt, expiresAt: addMonths(license.expiresAt, months), lockedRenewalPrice: license.lockedRenewalPrice };
+  }
+  return { startsAt: now, expiresAt: addMonths(now, months), lockedRenewalPrice: currentRenewalPrice };
+}
+
+/**
+ * BR-23: boleh membuat order untuk template ini?
+ * Template nonaktif tidak bisa dibeli pertama kali; pemegang lisensi tetap bisa memperpanjang,
+ * kecuali allow_renewal dimatikan. Aktivasi ulang dihitung seperti pembelian baru untuk template nonaktif.
+ */
+export type PurchaseCheck =
+  | { ok: true; type: OrderType }
+  | { ok: false; reason: "templateInactive" | "renewalDisabled" | "tooFarAhead"; paidUntil?: Date };
+
+export function checkPurchase(
+  template: { isFree: boolean; isActive: boolean; allowRenewal: boolean },
+  license: LicenseLike | null,
+  now: Date,
+): PurchaseCheck {
+  const type = orderTypeFor(license, now);
+  if (type === "renewal") {
+    if (!template.allowRenewal) return { ok: false, reason: "renewalDisabled" };
+    const renewal = checkRenewal(license as LicenseLike, now);
+    if (!renewal.ok) return { ok: false, reason: "tooFarAhead", paidUntil: renewal.paidUntil };
+    return { ok: true, type };
+  }
+  if (!template.isActive) return { ok: false, reason: "templateInactive" };
+  if (type === "reactivation" && !template.allowRenewal) return { ok: false, reason: "renewalDisabled" };
+  return { ok: true, type };
+}
+
+/**
+ * BR-16: template pengganti untuk portofolio yang template berbayarnya expired.
+ * fallback_template_id milik template itu kalau diisi admin dan masih gratis aktif, selain itu default global.
+ */
+export function fallbackTemplateId(
+  template: { fallbackTemplateId: string | null },
+  candidates: ReadonlyMap<string, { isFree: boolean; isActive: boolean }>,
+  defaultFreeId: string,
+): string {
+  const own = template.fallbackTemplateId ? candidates.get(template.fallbackTemplateId) : undefined;
+  return own?.isFree && own.isActive ? (template.fallbackTemplateId as string) : defaultFreeId;
+}
+
+/** BR-16: portofolio perlu fallback kalau template terpasangnya berbayar dan lisensinya tidak bisa dipakai. */
+export function needsFallback(applied: { isFree: boolean }, license: LicenseLike | null, now: Date): boolean {
+  return !applied.isFree && !licenseUsable(license, now);
+}
+
+/**
+ * BR-18: setelah perpanjangan atau aktivasi ulang, pasang kembali template berbayar hanya kalau
+ * portofolio sedang memakai fallback dari template itu. Pilihan sadar pengguna tidak diganti.
+ */
+export function shouldRestoreAfterRenewal(
+  portfolio: { isFallbackApplied: boolean; fallbackFromTemplateId: string | null },
+  templateId: string,
+): boolean {
+  return portfolio.isFallbackApplied && portfolio.fallbackFromTemplateId === templateId;
+}
+
+/** Format tanggal WIB untuk teks antarmuka, mis. "15 Apr 2027" (BR-13). */
+export function formatJakartaDate(instant: Date): string {
+  return new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" })
+    .format(instant)
+    .replace(/\./g, "");
+}
+
+/** BR-22: pindah ke template gratis, atau berbayar yang lisensinya active atau grace, langsung dan tanpa bayar. */
+export function canApplyTemplate(template: { isFree: boolean }, license: LicenseLike | null, now: Date): boolean {
+  return template.isFree || licenseUsable(license, now);
+}
+
+/**
+ * BR-17: perubahan yang dilakukan fallback pada baris portofolio. Hanya template terpasang;
+ * isi, subdomain, status terbit, dan pengaturan tampilan per template tidak disentuh.
+ */
+export function fallbackPatch(fromTemplateId: string, toTemplateId: string) {
+  return { appliedTemplateId: toTemplateId, isFallbackApplied: true, fallbackFromTemplateId: fromTemplateId } as const;
 }

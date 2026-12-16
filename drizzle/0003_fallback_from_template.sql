@@ -1,0 +1,2 @@
+ALTER TABLE "portfolios" ADD COLUMN "fallback_from_template_id" uuid;--> statement-breakpoint
+ALTER TABLE "portfolios" ADD CONSTRAINT "portfolios_fallback_from_template_id_templates_id_fk" FOREIGN KEY ("fallback_from_template_id") REFERENCES "public"."templates"("id") ON DELETE no action ON UPDATE no action;

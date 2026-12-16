@@ -179,6 +179,8 @@ export const portfolios = pgTable("portfolios", {
   draftContent: jsonb("draft_content").notNull().default(sql`'{}'::jsonb`),
   appliedTemplateId: uuid("applied_template_id").references(() => templates.id),
   isFallbackApplied: boolean("is_fallback_applied").notNull().default(false),
+  /** BR-18: template berbayar yang digantikan fallback, untuk dipasang kembali saat diperpanjang. */
+  fallbackFromTemplateId: uuid("fallback_from_template_id").references(() => templates.id),
   customDomain: text("custom_domain").unique(),
   customDomainStatus: customDomainStatus("custom_domain_status"),
   publishedVersionId: uuid("published_version_id"),

@@ -27,4 +27,10 @@ describe("BR-19 halaman publik tidak pernah error karena status pembayaran", () 
     expect(renderPlan(null).meta.slug).toBe(DEFAULT_FREE_SLUG);
     expect(renderPlan({ slug: "tidak-ada", isFree: true }).fellBack).toBe(true);
   });
+
+  it("BR-16 fallback halaman publik memakai template pengganti pilihan admin", () => {
+    const plan = renderPlan({ slug: "garis", isFree: false }, null, "arsip");
+    expect(plan.meta.slug).toBe("arsip");
+    expect(plan.fellBack).toBe(true);
+  });
 });

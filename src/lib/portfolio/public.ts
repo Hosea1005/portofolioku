@@ -1,9 +1,11 @@
 import "server-only";
+import { alias } from "drizzle-orm/pg-core";
 import { and, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/db";
-import { portfolios, portfolioVersions, templates } from "@/db/schema";
-import { resolveTheme } from "@/templates/catalog";
+import { licenses, portfolios, portfolioVersions, templates } from "@/db/schema";
+import { graceEndsAt, licenseUsable } from "@/lib/licensing";
+import { PAID_ENTITLEMENTS, resolveTheme } from "@/templates/catalog";
 import type { Entitlements, TemplateTheme } from "@/templates/types";
 import { renderPlan } from "./render-plan";
 import { emptyContent, parseContent, type PortfolioContent } from "./schema";
@@ -29,25 +31,42 @@ export type PublishedPortfolio = {
   publishedAt: string;
 };
 
+const fallbackTpl = alias(templates, "fallback_template");
+
 /**
- * PUB-04: dibaca sekali lalu di-cache sampai tag dibersihkan.
- * Mengembalikan null untuk portofolio yang belum terbit atau tidak aktif.
+ * PUB-04: dibaca sekali lalu di-cache sampai tag dibersihkan (terbit, job lisensi, pembayaran).
+ * Untuk template berbayar, umur cache tidak melewati akhir masa tenggang lisensi, supaya
+ * fallback (BR-16) tetap terjadi walau job terlambat. Null untuk yang belum terbit atau tidak aktif.
  */
 export async function getPublishedPortfolio(subdomain: string): Promise<PublishedPortfolio | null> {
   "use cache";
   cacheTag(publicTag(subdomain));
-  cacheLife("days");
 
   const [row] = await getDb()
-    .select({ p: portfolios, v: portfolioVersions, tpl: templates })
+    .select({ p: portfolios, v: portfolioVersions, tpl: templates, fb: fallbackTpl, lic: licenses })
     .from(portfolios)
     .innerJoin(portfolioVersions, eq(portfolioVersions.id, portfolios.publishedVersionId))
     .leftJoin(templates, eq(templates.id, portfolioVersions.templateId))
+    .leftJoin(fallbackTpl, eq(fallbackTpl.id, templates.fallbackTemplateId))
+    .leftJoin(licenses, and(eq(licenses.userId, portfolios.userId), eq(licenses.templateId, portfolioVersions.templateId)))
     .where(and(eq(portfolios.subdomain, subdomain), eq(portfolios.status, "active")))
     .limit(1);
-  if (!row) return null;
+  if (!row) {
+    cacheLife("days");
+    return null;
+  }
 
-  const plan = renderPlan(row.tpl);
+  const now = new Date();
+  const paidOk = row.tpl && !row.tpl.isFree && row.lic && licenseUsable(row.lic, now);
+  if (paidOk && row.lic) {
+    const seconds = Math.max(60, Math.ceil((graceEndsAt(row.lic).getTime() - now.getTime()) / 1000));
+    cacheLife({ stale: 300, revalidate: Math.min(seconds, 86_400), expire: seconds });
+  } else {
+    cacheLife("days");
+  }
+
+  const fallbackSlug = row.fb?.isFree && row.fb.isActive ? row.fb.slug : null;
+  const plan = renderPlan(row.tpl, paidOk ? PAID_ENTITLEMENTS : null, fallbackSlug);
   const parsed = parseContent(row.v.content);
   const snapshot = (plan.fellBack ? null : row.v.themeSnapshot) as Partial<TemplateTheme> | null;
   return {
